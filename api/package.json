@@ -1,0 +1,26 @@
+{
+  "name": "catering-api",
+  "version": "1.0.0",
+  "description": "REST API aplikasi catering UMKM (Tubes Pengembangan Aplikasi Bergerak)",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "keywords": [],
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-validator": "^7.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

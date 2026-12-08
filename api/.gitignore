@@ -1,0 +1,6 @@
+node_modules
+.env
+
+# Foto hasil upload tidak ikut Git, tapi foldernya dipertahankan lewat .gitkeep
+uploads/*
+!uploads/.gitkeep
