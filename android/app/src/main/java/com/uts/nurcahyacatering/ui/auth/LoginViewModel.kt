@@ -28,8 +28,16 @@ class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
     private val _formErrors = MutableLiveData(LoginFormErrors())
     val formErrors: LiveData<LoginFormErrors> = _formErrors
 
-    private val _loginState = MutableLiveData<Resource<User>>()
-    val loginState: LiveData<Resource<User>> = _loginState
+    // null = belum ada proses login (kondisi awal / setelah resetState)
+    private val _loginState = MutableLiveData<Resource<User>?>()
+    val loginState: LiveData<Resource<User>?> = _loginState
+
+    /** Hapus pesan error & status lama (mis. saat kembali dari layar Register). */
+    fun resetState() {
+        if (_loginState.value is Resource.Loading) return
+        _loginState.value = null
+        _formErrors.value = LoginFormErrors()
+    }
 
     /** Dipanggil Activity saat tombol Login ditekan. */
     fun login(email: String, password: String) {

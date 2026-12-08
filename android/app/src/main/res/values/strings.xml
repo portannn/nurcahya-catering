@@ -16,6 +16,7 @@
     <string name="to_login">Sudah punya akun? Login</string>
     <string name="register_title">Buat Akun Pelanggan</string>
     <string name="register_success">Registrasi berhasil, silakan login</string>
+    <string name="session_expired">Sesi berakhir, silakan login kembali</string>
 
     <!-- Placeholder beranda -->
     <string name="customer_home_title">Beranda Pelanggan</string>

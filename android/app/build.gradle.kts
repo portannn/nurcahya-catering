@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
@@ -17,12 +19,16 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Alamat server API (harus diakhiri "/").
-        // - Emulator Android Studio : http://10.0.2.2:3000/api/  (10.0.2.2 = alias ke laptop)
-        // - HP asli (satu Wi-Fi)    : ganti dengan IP laptop, mis. http://192.168.1.10:3000/api/
-        //   (cek IP lewat `ipconfig`, atau lihat teks "Jaringan:" saat `npm run dev` di folder api)
+        // Alamat server API (harus diakhiri "/"), dibaca dari android/local.properties
+        // (file itu TIDAK ikut Git, jadi tiap anggota kelompok punya IP sendiri tanpa saling menimpa).
+        // Isi dengan baris:  api.base.url=http://192.168.1.10:3000/api/
+        // - Emulator Android Studio : http://10.0.2.2:3000/api/  (10.0.2.2 = alias ke laptop) <- default
+        // - HP asli (satu Wi-Fi)    : IP laptop, cek lewat `ipconfig` atau teks "Jaringan:" saat `npm run dev` di folder api
         // Alamat file upload (foto menu) diturunkan dari BASE_URL di kode, jadi cukup ubah di sini.
-        buildConfigField("String", "BASE_URL", "\"http://192.168.1.65:3000/api/\"")
+        val localProps = Properties()
+        rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { localProps.load(it) }
+        val baseUrl = localProps.getProperty("api.base.url") ?: "http://10.0.2.2:3000/api/"
+        buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
     }
 
     buildFeatures {

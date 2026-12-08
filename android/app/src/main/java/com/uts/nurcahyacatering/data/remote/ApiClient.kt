@@ -10,13 +10,14 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Membuat Retrofit + OkHttp. Alamat server dari BuildConfig.BASE_URL (diatur di app/build.gradle.kts).
- * AuthInterceptor menambahkan token ke tiap request; log request/response muncul di Logcat (tag "OkHttp")
+ * AuthInterceptor menambahkan token ke tiap request dan memanggil onSessionExpired kalau server
+ * membalas 401 pada request yang membawa token (sesi berakhir); log request/response muncul di Logcat (tag "OkHttp")
  * hanya pada build debug.
  */
-class ApiClient(tokenManager: TokenManager) {
+class ApiClient(tokenManager: TokenManager, onSessionExpired: () -> Unit) {
 
     private val okHttpClient = OkHttpClient.Builder()
-        .addInterceptor(AuthInterceptor(tokenManager))
+        .addInterceptor(AuthInterceptor(tokenManager, onSessionExpired))
         .addInterceptor(HttpLoggingInterceptor().apply {
             level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY
             else HttpLoggingInterceptor.Level.NONE

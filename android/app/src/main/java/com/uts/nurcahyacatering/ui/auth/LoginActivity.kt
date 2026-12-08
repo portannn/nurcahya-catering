@@ -23,9 +23,12 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var binding: ActivityLoginBinding
     private val viewModel: LoginViewModel by viewModels { LoginViewModel.Factory }
 
-    // Setelah register berhasil, RegisterActivity mengirim balik email -> langsung diisikan ke form
-    private val registerLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        it.data?.getStringExtra(RegisterActivity.EXTRA_EMAIL)?.let { email ->
+    // Setelah kembali dari Register: bersihkan error & password lama dari percobaan login sebelumnya.
+    // Kalau register berhasil, RegisterActivity mengirim balik email -> langsung diisikan ke form.
+    private val registerLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        viewModel.resetState()
+        binding.etPassword.text?.clear()
+        result.data?.getStringExtra(RegisterActivity.EXTRA_EMAIL)?.let { email ->
             binding.etEmail.setText(email)
             binding.etPassword.requestFocus()
         }
