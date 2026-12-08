@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Mengizinkan HTTP biasa (tanpa SSL) karena server API jalan lokal di laptop
+    (emulator: 10.0.2.2, HP asli: IP laptop yang berubah-ubah, jadi tidak bisa didaftar satu per satu).
+    Kalau API sudah di-hosting dengan HTTPS, hapus file ini dan atribut networkSecurityConfig di manifest.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
