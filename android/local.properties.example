@@ -1,0 +1,9 @@
+## Salin file ini menjadi "local.properties" (tidak ikut Git). Android Studio biasanya
+## sudah membuatnya otomatis berisi sdk.dir; cukup tambahkan baris api.base.url di bawah.
+##
+## sdk.dir=C\:\Users\<nama>\AppData\Local\Android\Sdk
+
+# Alamat server API, harus diakhiri "/api/".
+# Emulator Android Studio : http://10.0.2.2:3000/api/
+# HP asli (satu Wi-Fi)    : http://<IP-laptop>:3000/api/   (cek lewat `ipconfig`)
+api.base.url=http://10.0.2.2:3000/api/
