@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Nurcahya Catering</string>
+
+    <!-- Auth -->
+    <string name="login_title">Masuk</string>
+    <string name="login_subtitle">Silakan login untuk memesan atau mengelola catering</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="hint_name">Nama lengkap</string>
+    <string name="hint_phone">Nomor telepon (opsional)</string>
+    <string name="hint_confirm_password">Konfirmasi password</string>
+    <string name="action_login">Login</string>
+    <string name="action_register">Daftar</string>
+    <string name="action_logout">Logout</string>
+    <string name="to_register">Belum punya akun? Daftar</string>
+    <string name="to_login">Sudah punya akun? Login</string>
+    <string name="register_title">Buat Akun Pelanggan</string>
+    <string name="register_success">Registrasi berhasil, silakan login</string>
+
+    <!-- Placeholder beranda -->
+    <string name="customer_home_title">Beranda Pelanggan</string>
+    <string name="admin_dashboard_title">Dashboard Admin</string>
+    <string name="welcome_user">Halo, %1$s!</string>
+    <string name="placeholder_customer">Layar menu dan pesanan akan dikerjakan di sini.</string>
+    <string name="placeholder_admin">Layar kelola menu, pesanan, dan jadwal akan dikerjakan di sini.</string>
+</resources>
