@@ -11,7 +11,8 @@ Daftar kebutuhan, ERD, dan 24 endpoint ada di [`../docs/Analisis Kebutuhan - Cat
 |---|---|
 | Fondasi (server, koneksi DB, middleware, format respons) | Selesai |
 | Auth: endpoint 1-4 (register, login, me, logout) | Selesai |
-| Kategori (5-8), Menu (9-13), Pesanan (14-21), Pembayaran (22), Jadwal (23), Dashboard (24) | **Belum**: file route sudah ada berisi komentar TODO |
+| Kategori (5-8), Jadwal (23), Dashboard (24) | Selesai |
+| Menu (9-13), Pesanan (14-21), Pembayaran (22) | **Belum**: file route sudah ada berisi komentar TODO |
 
 ## Akun admin bawaan
 
@@ -54,6 +55,7 @@ Lalu buka `.env` dan sesuaikan:
 |---|---|---|
 | `PORT` | Port server API | `3000` |
 | `DB_HOST` | Alamat MySQL | `localhost` |
+| `DB_PORT` | Port MySQL (opsional) | `3306` |
 | `DB_USER` | User MySQL | `root` |
 | `DB_PASS` | Password MySQL | *(kosong)* |
 | `DB_NAME` | Nama database | `catering` |
@@ -103,6 +105,18 @@ Untuk request baru yang butuh login, tidak perlu mengisi apa-apa: autentikasi Be
 | 2 | POST | `/api/auth/login` | Publik | `email`, `password` |
 | 3 | GET | `/api/auth/me` | Login | - |
 | 4 | POST | `/api/auth/logout` | Login | - |
+| 5 | GET | `/api/categories` | Login | - |
+| 6 | POST | `/api/categories` | Admin | `name` (unik, maks 100) |
+| 7 | PUT | `/api/categories/:id` | Admin | `name` |
+| 8 | DELETE | `/api/categories/:id` | Admin | - (ditolak 409 bila masih punya menu) |
+| 23 | GET | `/api/schedule?month=YYYY-MM` | Admin | - (tanpa `month` = bulan ini) |
+| 24 | GET | `/api/dashboard` | Admin | - |
+
+Aturan hitung dashboard dan jadwal:
+
+- "Acara" = semua pesanan yang tidak `dibatalkan`. Label waktu: sebelum 11:00 pagi, 11:00-16:59 siang, 17:00 ke atas malam.
+- Bentrok = lebih dari 1 acara pada tanggal yang sama. Peringatan di dashboard hanya untuk tanggal mulai hari ini yang acaranya belum selesai.
+- Minggu ini = Senin s.d. Minggu. Pendapatan bulan ini = jumlah pembayaran berstatus `diterima` dengan `paid_at` di bulan berjalan.
 
 Login berhasil mengembalikan:
 
@@ -131,7 +145,7 @@ Login berhasil mengembalikan:
 | 401 | Belum login, token salah/kedaluwarsa, email/password salah |
 | 403 | Sudah login tapi role tidak boleh mengakses (mis. pelanggan membuka fitur admin) |
 | 404 | Endpoint atau data tidak ditemukan |
-| 409 | Email sudah terdaftar |
+| 409 | Data bentrok: email/nama kategori sudah ada, kategori masih dipakai |
 | 500 | Error di server (detail hanya tampil di terminal) |
 
 ## 6. Mengakses API dari HP atau emulator Android
@@ -184,7 +198,7 @@ api/
 
 ## 8. Panduan menambah endpoint (untuk anggota kelompok)
 
-Contoh: endpoint 5 `GET /api/categories` (hanya perlu login).
+Contoh nyata yang bisa ditiru: endpoint 5 `GET /api/categories` (hanya perlu login).
 
 1. **Buat controller** `src/controllers/categoryController.js`:
 
