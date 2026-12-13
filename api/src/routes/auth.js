@@ -10,31 +10,47 @@ const validate = require('../middleware/validate');
 
 const router = express.Router();
 
+// Catatan: tiap aturan diawali isString().bail(). Tanpa itu, input berupa array
+// (mis. "email": ["a@x.com", "b@x.com"]) diperiksa per elemen, lolos validasi, lalu membuat error 500.
+
 // Aturan validasi input register
 const registerRules = [
-  body('name').trim().notEmpty().withMessage('Nama wajib diisi'),
+  body('name')
+    .isString().withMessage('Nama wajib diisi')
+    .bail()
+    .trim().notEmpty().withMessage('Nama wajib diisi'),
   body('email')
+    .isString().withMessage('Email wajib diisi')
+    .bail()
     .trim()
     .notEmpty().withMessage('Email wajib diisi')
     .isEmail().withMessage('Format email tidak valid')
     .toLowerCase(),
   body('phone')
     .optional({ values: 'falsy' }) // boleh kosong
+    .isString().withMessage('Nomor telepon harus 8-15 digit angka')
+    .bail()
     .trim()
     .matches(/^[0-9+]{8,15}$/).withMessage('Nomor telepon harus 8-15 digit angka'),
   body('password')
     .isString().withMessage('Password wajib diisi')
+    .bail()
     .isLength({ min: 6 }).withMessage('Password minimal 6 karakter'),
 ];
 
 // Aturan validasi input login
 const loginRules = [
   body('email')
+    .isString().withMessage('Email wajib diisi')
+    .bail()
     .trim()
     .notEmpty().withMessage('Email wajib diisi')
     .isEmail().withMessage('Format email tidak valid')
     .toLowerCase(),
-  body('password').notEmpty().withMessage('Password wajib diisi'),
+  body('password')
+    .isString().withMessage('Password wajib diisi')
+    .bail()
+    .notEmpty().withMessage('Password wajib diisi'),
 ];
 
 router.post('/register', registerRules, validate, authController.register); // 1. Daftar (publik)
