@@ -56,6 +56,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
+    implementation(libs.androidx.recyclerview)
 
     // Jaringan: Retrofit + Gson + log OkHttp
     implementation(libs.retrofit)

@@ -23,5 +23,23 @@
     <string name="admin_dashboard_title">Dashboard Admin</string>
     <string name="welcome_user">Halo, %1$s!</string>
     <string name="placeholder_customer">Layar menu dan pesanan akan dikerjakan di sini.</string>
-    <string name="placeholder_admin">Layar kelola menu, pesanan, dan jadwal akan dikerjakan di sini.</string>
+
+    <!-- Dashboard admin & jadwal -->
+    <string name="summary_new_orders">Pesanan baru</string>
+    <string name="summary_pending_payments">Pembayaran menunggu</string>
+    <string name="summary_events_week">Acara minggu ini</string>
+    <string name="summary_income">Pendapatan bulan ini</string>
+    <string name="conflict_warning">⚠ Ada lebih dari 1 acara pada:\n%1$s</string>
+    <string name="schedule_title">Jadwal acara</string>
+    <string name="schedule_empty">Belum ada acara di bulan ini</string>
+    <string name="month_previous">Bulan sebelumnya</string>
+    <string name="month_next">Bulan berikutnya</string>
+    <string name="month_previous_symbol">‹ Sebelumnya</string>
+    <string name="month_next_symbol">Berikutnya ›</string>
+    <string name="day_count">%1$d acara</string>
+    <string name="day_conflict">⚠ Bentrok: %1$d acara di hari yang sama</string>
+    <string name="event_time">%1$s · %2$s</string>
+    <string name="event_service">%1$s · %2$d porsi</string>
+    <string name="event_no_name">Acara tanpa nama</string>
+    <string name="action_retry">Coba lagi</string>
 </resources>
