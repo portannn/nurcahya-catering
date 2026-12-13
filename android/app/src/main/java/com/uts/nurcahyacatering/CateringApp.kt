@@ -7,6 +7,7 @@ import android.widget.Toast
 import com.uts.nurcahyacatering.data.local.TokenManager
 import com.uts.nurcahyacatering.data.remote.ApiClient
 import com.uts.nurcahyacatering.data.repository.AuthRepository
+import com.uts.nurcahyacatering.data.repository.DashboardRepository
 import com.uts.nurcahyacatering.utils.Navigator
 
 /**
@@ -22,6 +23,7 @@ class CateringApp : Application() {
     private val apiClient by lazy { ApiClient(tokenManager, ::onSessionExpired) }
 
     val authRepository by lazy { AuthRepository(apiClient.apiService, tokenManager) }
+    val dashboardRepository by lazy { DashboardRepository(apiClient.apiService) }
     // val menuRepository by lazy { MenuRepository(apiClient.apiService) }   // contoh untuk anggota lain
 
     /**
