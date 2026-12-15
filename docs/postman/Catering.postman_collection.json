@@ -222,6 +222,160 @@
       ]
     },
     {
+      "name": "Kategori",
+      "item": [
+        {
+          "name": "5. Daftar kategori",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": "Login (admin atau pelanggan)."
+          }
+        },
+        {
+          "name": "6. Tambah kategori",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": "Admin. Nama kembar -> 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Minuman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "7. Ubah kategori",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/categories/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "4"
+              ]
+            },
+            "description": "Admin. Sesuaikan id di URL dengan hasil request 6.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Minuman Segar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "8. Hapus kategori",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/categories/4",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "4"
+              ]
+            },
+            "description": "Admin. Kategori yang masih punya menu -> 409."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jadwal & Dashboard (admin)",
+      "item": [
+        {
+          "name": "23. Jadwal acara per bulan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/schedule?month=2026-12",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "schedule"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "2026-12"
+                }
+              ]
+            },
+            "description": "Admin. month = YYYY-MM, kosong = bulan ini."
+          }
+        },
+        {
+          "name": "24. Ringkasan dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "dashboard"
+              ]
+            },
+            "description": "Admin. Pesanan baru, pembayaran menunggu, acara minggu ini, pendapatan bulan ini."
+          }
+        }
+      ]
+    },
+    {
       "name": "Lainnya",
       "item": [
         {
