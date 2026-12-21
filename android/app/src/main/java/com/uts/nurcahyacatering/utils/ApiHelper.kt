@@ -44,13 +44,20 @@ fun parseErrorMessage(response: Response<*>): String {
  *
  * Contoh: safeApiCall { apiService.getMenus() }
  */
-suspend fun <T> safeApiCall(call: suspend () -> Response<ApiResponse<T>>): Resource<T> {
+suspend inline fun <reified T> safeApiCall(
+    crossinline call: suspend () -> Response<ApiResponse<T>>
+): Resource<T> {
     return try {
         val response = call()
         if (response.isSuccessful) {
-            val data = response.body()?.data
-            if (data != null) Resource.Success(data)
-            else Resource.Error(response.body()?.message ?: "Respons server kosong")
+            val body = response.body()
+            val data = body?.data
+            when {
+                body?.success == false -> Resource.Error(body.message.ifBlank { "Permintaan gagal" })
+                data != null -> Resource.Success(data)
+                T::class == Unit::class -> Resource.Success(Unit as T)
+                else -> Resource.Error(body?.message ?: "Respons server kosong")
+            }
         } else {
             Resource.Error(parseErrorMessage(response))
         }

@@ -50,7 +50,17 @@ class MenuManageActivity : AppCompatActivity() {
             binding.rvMenus.isVisible = state is Resource.Success
             binding.tvEmpty.isVisible = state is Resource.Success && state.data.isEmpty()
             when (state) {
-                is Resource.Success -> adapter.submitList(state.data)
+                is Resource.Success -> {
+                    val prevList = adapter.currentList
+                    val prevFirstId = prevList.firstOrNull()?.id
+                    val prevSize = prevList.size
+                    adapter.submitList(state.data) {
+                        val newFirstId = state.data.firstOrNull()?.id
+                        if (prevSize > 0 && state.data.size > prevSize && newFirstId != prevFirstId) {
+                            binding.rvMenus.scrollToPosition(0)
+                        }
+                    }
+                }
                 is Resource.Error -> binding.tvError.text = state.message
                 Resource.Loading -> Unit
             }
