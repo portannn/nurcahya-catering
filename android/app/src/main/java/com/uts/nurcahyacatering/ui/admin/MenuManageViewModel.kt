@@ -10,6 +10,7 @@ import com.uts.nurcahyacatering.data.model.Menu
 import com.uts.nurcahyacatering.data.repository.MenuRepository
 import com.uts.nurcahyacatering.utils.Resource
 import com.uts.nurcahyacatering.utils.cateringApp
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class MenuManageViewModel(private val repository: MenuRepository) : ViewModel() {
@@ -20,9 +21,12 @@ class MenuManageViewModel(private val repository: MenuRepository) : ViewModel() 
     private val _deleteResult = MutableLiveData<Resource<Unit>?>()
     val deleteResult: LiveData<Resource<Unit>?> = _deleteResult
 
+    private var loadJob: Job? = null
+
     fun load() {
+        loadJob?.cancel()
         _menus.value = Resource.Loading
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             _menus.value = repository.getMenus()
         }
     }

@@ -73,13 +73,12 @@ class MenuManageActivity : AppCompatActivity() {
                 null -> Unit
             }
         }
-
-        viewModel.load()
     }
 
+    // Muat daftar saat layar dibuka maupun saat kembali dari form tambah/ubah menu
     override fun onResume() {
         super.onResume()
-        if (::binding.isInitialized) viewModel.load()
+        viewModel.load()
     }
 
     private fun confirmDelete(id: Int, name: String) {

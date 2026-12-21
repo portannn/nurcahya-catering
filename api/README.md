@@ -12,7 +12,8 @@ Daftar kebutuhan, ERD, dan 24 endpoint ada di [`../docs/Analisis Kebutuhan - Cat
 | Fondasi (server, koneksi DB, middleware, format respons) | Selesai |
 | Auth: endpoint 1-4 (register, login, me, logout) | Selesai |
 | Kategori (5-8), Jadwal (23), Dashboard (24) | Selesai |
-| Menu (9-13), Pesanan (14-21), Pembayaran (22) | **Belum**: file route sudah ada berisi komentar TODO |
+| Menu: endpoint 9-13 (daftar/cari/filter, detail, tambah/ubah/hapus + upload foto) | Selesai |
+| Pesanan (14-21), Pembayaran (22) | **Belum**: file route sudah ada berisi komentar TODO |
 
 ## Akun admin bawaan
 
@@ -109,6 +110,11 @@ Untuk request baru yang butuh login, tidak perlu mengisi apa-apa: autentikasi Be
 | 6 | POST | `/api/categories` | Admin | `name` (unik, maks 100) |
 | 7 | PUT | `/api/categories/:id` | Admin | `name` |
 | 8 | DELETE | `/api/categories/:id` | Admin | - (ditolak 409 bila masih punya menu) |
+| 9 | GET | `/api/menus?search=&category_id=` | Login | - (`search` dan `category_id` opsional) |
+| 10 | GET | `/api/menus/:id` | Login | - |
+| 11 | POST | `/api/menus` | Admin | `multipart/form-data`: `name`, `category_id`, `price_per_portion`, `description` (opsional), `is_available` (opsional, 0/1), `image` (file foto, opsional) |
+| 12 | PUT | `/api/menus/:id` | Admin | `multipart/form-data`: sama dengan tambah menu (tanpa `image` = foto lama dipertahankan) |
+| 13 | DELETE | `/api/menus/:id` | Admin | - (ditolak 409 bila menu sudah pernah dipesan) |
 | 23 | GET | `/api/schedule?month=YYYY-MM` | Admin | - (tanpa `month` = bulan ini) |
 | 24 | GET | `/api/dashboard` | Admin | - |
 
@@ -145,7 +151,7 @@ Login berhasil mengembalikan:
 | 401 | Belum login, token salah/kedaluwarsa, email/password salah |
 | 403 | Sudah login tapi role tidak boleh mengakses (mis. pelanggan membuka fitur admin) |
 | 404 | Endpoint atau data tidak ditemukan |
-| 409 | Data bentrok: email/nama kategori sudah ada, kategori masih dipakai |
+| 409 | Data bentrok: email/nama kategori sudah ada, kategori masih dipakai, menu sudah pernah dipesan |
 | 500 | Error di server (detail hanya tampil di terminal) |
 
 ## 6. Mengakses API dari HP atau emulator Android

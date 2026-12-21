@@ -80,10 +80,10 @@ Dibagi per fitur: tiap anggota mengerjakan API dan layar Android untuk fiturnya 
 |---|---|---|---|
 | Fondasi (server, database, middleware, format respons) | | | Selesai |
 | **A (Triztan):** Kategori, jadwal, dashboard | 5-8, 23-24 | Dashboard admin + jadwal | Selesai |
-| **B: (Alif)** Menu | 9-13 | Beranda + search, detail menu, kelola menu | Belum |
+| **B: (Alif)** Menu | 9-13 | Beranda + kategori + search, detail menu, kelola menu | Selesai |
 | **C: (Azriel)** Pesanan dan pembayaran | 14-22 | Form pesanan, pesanan saya, detail + bukti bayar, kelola pesanan | Belum |
 
-Beranda pelanggan di Android saat ini masih placeholder (nama pengguna dan tombol Logout). Jadwal dan dashboard membaca tabel pesanan, jadi isinya kosong sampai endpoint pesanan (bagian C) selesai.
+Jadwal dan dashboard membaca tabel pesanan, jadi isinya kosong sampai endpoint pesanan (bagian C) selesai.
 
 ## Alur kerja Git
 

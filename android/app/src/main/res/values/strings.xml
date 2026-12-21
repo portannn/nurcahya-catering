@@ -46,6 +46,7 @@
     <!-- Menu (Orang B) -->
     <string name="menu_title">Menu Catering</string>
     <string name="menu_search_hint">Cari menu...</string>
+    <string name="menu_category_all">Semua</string>
     <string name="menu_empty">Menu tidak ditemukan</string>
     <string name="menu_price_format">Rp %1$s / porsi</string>
     <string name="menu_unavailable">Tidak tersedia</string>

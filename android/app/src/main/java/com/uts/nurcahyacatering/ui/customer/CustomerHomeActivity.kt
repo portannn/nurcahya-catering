@@ -2,6 +2,7 @@ package com.uts.nurcahyacatering.ui.customer
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -9,7 +10,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.chip.Chip
 import com.uts.nurcahyacatering.R
+import com.uts.nurcahyacatering.data.model.Category
 import com.uts.nurcahyacatering.databinding.ActivityCustomerHomeBinding
 import com.uts.nurcahyacatering.ui.auth.SessionViewModel
 import com.uts.nurcahyacatering.utils.Navigator
@@ -17,7 +20,7 @@ import com.uts.nurcahyacatering.utils.Resource
 import com.uts.nurcahyacatering.utils.applySystemBarsPadding
 
 /**
- * Beranda pelanggan: daftar menu + pencarian (bagian Orang B).
+ * Beranda pelanggan: daftar menu per kategori + pencarian (bagian Orang B).
  */
 class CustomerHomeActivity : AppCompatActivity() {
 
@@ -25,6 +28,7 @@ class CustomerHomeActivity : AppCompatActivity() {
     private val sessionViewModel: SessionViewModel by viewModels { SessionViewModel.Factory }
     private val viewModel: CustomerHomeViewModel by viewModels { CustomerHomeViewModel.Factory }
     private lateinit var adapter: MenuCustomerAdapter
+    private var updatingChips = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,13 +49,21 @@ class CustomerHomeActivity : AppCompatActivity() {
         binding.btnRetry.setOnClickListener { viewModel.refresh() }
 
         binding.etSearch.doAfterTextChanged { text ->
-            viewModel.load(text?.toString().orEmpty())
+            viewModel.onSearchQueryChanged(text?.toString().orEmpty())
         }
         binding.etSearch.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                viewModel.load(binding.etSearch.text?.toString().orEmpty())
+                viewModel.submitSearch(binding.etSearch.text?.toString().orEmpty())
                 true
             } else false
+        }
+
+        binding.chipGroupCategories.setOnCheckedStateChangeListener { group, checkedIds ->
+            if (updatingChips) return@setOnCheckedStateChangeListener
+            val checkedId = checkedIds.firstOrNull() ?: View.NO_ID
+            val chip = if (checkedId != View.NO_ID) group.findViewById<Chip>(checkedId) else null
+            val categoryId = chip?.tag as? Int
+            viewModel.selectCategory(categoryId)
         }
 
         sessionViewModel.session.observe(this) { session ->
@@ -60,6 +72,10 @@ class CustomerHomeActivity : AppCompatActivity() {
             } else {
                 binding.tvWelcome.text = getString(R.string.welcome_user, session.name)
             }
+        }
+
+        viewModel.categories.observe(this) { categories ->
+            renderCategoryChips(categories)
         }
 
         viewModel.menus.observe(this) { state ->
@@ -74,13 +90,48 @@ class CustomerHomeActivity : AppCompatActivity() {
                 Resource.Loading -> Unit
             }
         }
-
-        viewModel.load()
     }
 
+    // Muat data di onResume (termasuk saat pertama kali layar tampil dan saat kembali dari detail)
     override fun onResume() {
         super.onResume()
-        // refresh saat kembali dari detail (jaga-jaga ada perubahan)
-        if (::binding.isInitialized) viewModel.refresh()
+        viewModel.refresh()
+    }
+
+    private fun renderCategoryChips(categories: List<Category>) {
+        binding.scrollCategories.isVisible = categories.isNotEmpty()
+        if (categories.isEmpty()) return
+
+        updatingChips = true
+        val group = binding.chipGroupCategories
+        group.removeAllViews()
+
+        val selectedId = viewModel.selectedCategoryId
+        val allChip = createCategoryChip(getString(R.string.menu_category_all), null)
+        group.addView(allChip)
+        var chipToCheck = allChip.id
+
+        for (cat in categories) {
+            val chip = createCategoryChip(cat.name, cat.id)
+            group.addView(chip)
+            if (cat.id == selectedId) {
+                chipToCheck = chip.id
+            }
+        }
+
+        group.check(chipToCheck)
+        updatingChips = false
+    }
+
+    private fun createCategoryChip(label: String, categoryId: Int?): Chip {
+        val chip = layoutInflater.inflate(
+            R.layout.item_category_chip,
+            binding.chipGroupCategories,
+            false
+        ) as Chip
+        chip.id = View.generateViewId()
+        chip.text = label
+        chip.tag = categoryId
+        return chip
     }
 }
