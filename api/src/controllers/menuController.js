@@ -87,64 +87,75 @@ async function detail(req, res) {
 
 // POST /api/menus  (admin, multipart/form-data, field foto: image)
 async function create(req, res) {
-  const { name, description, category_id, price_per_portion, is_available } = req.body;
-  const catId = Number(category_id);
+  try {
+    const { name, description, category_id, price_per_portion, is_available } = req.body;
+    const catId = Number(category_id);
 
-  if (!(await categoryExists(catId))) {
+    if (!(await categoryExists(catId))) {
+      if (req.file) removeUploadedFile(req.file.filename);
+      return sendError(res, 'Kategori tidak ditemukan', 404);
+    }
+
+    const imageUrl = imageUrlFromFile(req.file);
+    const available = toBoolInt(is_available, 1);
+    const desc = description === undefined || description === '' ? null : description;
+
+    const [result] = await pool.query(
+      `INSERT INTO menus (category_id, name, description, price_per_portion, image_url, is_available)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [catId, name, desc, Number(price_per_portion), imageUrl, available]
+    );
+
+    return sendSuccess(res, 'Menu berhasil ditambahkan', await findById(result.insertId), 201);
+  } catch (err) {
     if (req.file) removeUploadedFile(req.file.filename);
-    return sendError(res, 'Kategori tidak ditemukan', 404);
+    throw err;
   }
-
-  const imageUrl = imageUrlFromFile(req.file);
-  const available = toBoolInt(is_available, 1);
-  const desc = description === undefined || description === '' ? null : description;
-
-  const [result] = await pool.query(
-    `INSERT INTO menus (category_id, name, description, price_per_portion, image_url, is_available)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [catId, name, desc, Number(price_per_portion), imageUrl, available]
-  );
-
-  return sendSuccess(res, 'Menu berhasil ditambahkan', await findById(result.insertId), 201);
 }
 
 // PUT /api/menus/:id  (admin, multipart/form-data, field foto: image)
 async function update(req, res) {
-  const id = Number(req.params.id);
-  const existing = await findById(id);
-  if (!existing) {
-    if (req.file) removeUploadedFile(req.file.filename);
-    return sendError(res, 'Menu tidak ditemukan', 404);
-  }
+  try {
+    const id = Number(req.params.id);
+    const existing = await findById(id);
+    if (!existing) {
+      if (req.file) removeUploadedFile(req.file.filename);
+      return sendError(res, 'Menu tidak ditemukan', 404);
+    }
 
-  const { name, description, category_id, price_per_portion, is_available } = req.body;
-  const catId = Number(category_id);
+    const { name, description, category_id, price_per_portion, is_available } = req.body;
+    const catId = Number(category_id);
 
-  if (!(await categoryExists(catId))) {
-    if (req.file) removeUploadedFile(req.file.filename);
-    return sendError(res, 'Kategori tidak ditemukan', 404);
-  }
+    if (!(await categoryExists(catId))) {
+      if (req.file) removeUploadedFile(req.file.filename);
+      return sendError(res, 'Kategori tidak ditemukan', 404);
+    }
 
-  let imageUrl = existing.image_url;
-  if (req.file) {
-    imageUrl = imageUrlFromFile(req.file);
-    // hapus foto lama jika ada dan tersimpan lokal di /uploads
-    if (existing.image_url && existing.image_url.startsWith('/uploads/')) {
+    let imageUrl = existing.image_url;
+    if (req.file) {
+      imageUrl = imageUrlFromFile(req.file);
+    }
+
+    const available = toBoolInt(is_available, existing.is_available);
+    const desc = description === undefined ? existing.description : (description === '' ? null : description);
+
+    await pool.query(
+      `UPDATE menus
+       SET category_id = ?, name = ?, description = ?, price_per_portion = ?, image_url = ?, is_available = ?
+       WHERE id = ?`,
+      [catId, name, desc, Number(price_per_portion), imageUrl, available, id]
+    );
+
+    // Hapus foto lama HANYA setelah UPDATE sukses supaya foto lama tidak hilang bila DB error
+    if (req.file && existing.image_url && existing.image_url.startsWith('/uploads/')) {
       removeUploadedFile(path.basename(existing.image_url));
     }
+
+    return sendSuccess(res, 'Menu berhasil diubah', await findById(id));
+  } catch (err) {
+    if (req.file) removeUploadedFile(req.file.filename);
+    throw err;
   }
-
-  const available = toBoolInt(is_available, existing.is_available);
-  const desc = description === undefined ? existing.description : (description === '' ? null : description);
-
-  await pool.query(
-    `UPDATE menus
-     SET category_id = ?, name = ?, description = ?, price_per_portion = ?, image_url = ?, is_available = ?
-     WHERE id = ?`,
-    [catId, name, desc, Number(price_per_portion), imageUrl, available, id]
-  );
-
-  return sendSuccess(res, 'Menu berhasil diubah', await findById(id));
 }
 
 // DELETE /api/menus/:id  (admin)

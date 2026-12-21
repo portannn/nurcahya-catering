@@ -188,6 +188,39 @@
           }
         },
         {
+          "name": "25. Ubah profil & password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Butuh token. Ubah nama, email (unik, email admin dikunci), nomor telepon, serta opsional ganti password (isi current_password & new_password min. 6 karakter; kosongkan bila tidak ganti password).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"budi@mail.com\",\n  \"phone\": \"081234567899\",\n  \"current_password\": \"\",\n  \"new_password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "4. Logout",
           "request": {
             "method": "POST",
@@ -324,6 +357,184 @@
               ]
             },
             "description": "Admin. Kategori yang masih punya menu -> 409."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Menu",
+      "item": [
+        {
+          "name": "9. Daftar & cari menu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/menus?search=&category_id=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "menus"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "category_id",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Login (admin atau pelanggan). Filter opsional berdasarkan kata kunci (nama/deskripsi) dan category_id."
+          }
+        },
+        {
+          "name": "10. Detail menu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/menus/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "menus",
+                "1"
+              ]
+            },
+            "description": "Login (admin atau pelanggan)."
+          }
+        },
+        {
+          "name": "11. Tambah menu",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/menus",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "menus"
+              ]
+            },
+            "description": "Admin. Multipart/form-data. Pilih file foto (JPG/PNG/WEBP maks. 2 MB) pada baris image bila ingin mengunggah foto.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Nasi Kotak Geprek",
+                  "type": "text"
+                },
+                {
+                  "key": "category_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "price_per_portion",
+                  "value": "28000",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Nasi putih, ayam geprek sambal bawang, lalapan, kerupuk",
+                  "type": "text"
+                },
+                {
+                  "key": "is_available",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "12. Ubah menu",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/menus/9",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "menus",
+                "9"
+              ]
+            },
+            "description": "Admin. Sesuaikan id di URL dengan hasil request 11. Bila image dikosongkan, foto lama tetap dipakai.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Nasi Kotak Geprek Spesial",
+                  "type": "text"
+                },
+                {
+                  "key": "category_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "price_per_portion",
+                  "value": "30000",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Nasi putih, ayam geprek sambal bawang, tahu tempe, lalapan",
+                  "type": "text"
+                },
+                {
+                  "key": "is_available",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "13. Hapus menu",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/menus/9",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "menus",
+                "9"
+              ]
+            },
+            "description": "Admin. Menu yang sudah pernah dipesan -> 409 (disarankan nonaktifkan dengan is_available = 0)."
           }
         }
       ]

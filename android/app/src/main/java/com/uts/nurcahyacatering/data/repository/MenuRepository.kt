@@ -56,7 +56,7 @@ class MenuRepository(private val apiService: ApiService) {
             name = textPart(name),
             categoryId = textPart(categoryId.toString()),
             pricePerPortion = textPart(pricePerPortion.toString()),
-            description = description?.takeIf { it.isNotBlank() }?.let { textPart(it) },
+            description = description?.let { textPart(it.trim()) },
             isAvailable = textPart(if (isAvailable) "1" else "0"),
             image = imageFile?.let { filePart(it) }
         )

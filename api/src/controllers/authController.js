@@ -70,6 +70,48 @@ async function me(req, res) {
   return sendSuccess(res, 'Data user berhasil diambil', rows[0]);
 }
 
+// PUT /api/auth/me  (harus login)
+// Mengubah profil sendiri (nama, email, nomor telepon) dan opsional mengganti password.
+async function updateMe(req, res) {
+  const userId = req.user.id;
+  const { name, email, phone, current_password, new_password } = req.body;
+
+  const [users] = await pool.query('SELECT * FROM users WHERE id = ?', [userId]);
+  const user = users[0];
+  if (!user) {
+    return sendError(res, 'Akun tidak ditemukan. Silakan login kembali', 401);
+  }
+
+  // Lindungi email akun admin bawaan supaya kredensial login admin tidak berubah tanpa sengaja
+  if (user.role === 'admin' && email !== user.email.toLowerCase()) {
+    return sendError(res, 'Email akun admin tidak dapat diubah', 403);
+  }
+
+  // Cek apakah email sudah dipakai oleh akun lain
+  const [taken] = await pool.query('SELECT id FROM users WHERE email = ? AND id <> ?', [email, userId]);
+  if (taken.length > 0) {
+    return sendError(res, 'Email sudah terdaftar', 409);
+  }
+
+  let passwordHash = user.password_hash;
+  if (new_password) {
+    // Balas 400 (bukan 401) agar AuthInterceptor di Android tidak menganggap sesi JWT berakhir
+    const passwordOk = await bcrypt.compare(current_password, user.password_hash);
+    if (!passwordOk) {
+      return sendError(res, 'Password saat ini salah', 400);
+    }
+    passwordHash = await bcrypt.hash(new_password, 10);
+  }
+
+  await pool.query(
+    'UPDATE users SET name = ?, email = ?, phone = ?, password_hash = ? WHERE id = ?',
+    [name, email, phone || null, passwordHash, userId]
+  );
+
+  const [rows] = await pool.query(`SELECT ${USER_FIELDS} FROM users WHERE id = ?`, [userId]);
+  return sendSuccess(res, 'Profil berhasil diperbarui', rows[0]);
+}
+
 // POST /api/auth/logout  (harus login)
 // JWT bersifat stateless: server tidak menyimpan sesi, jadi "logout" yang sebenarnya
 // dilakukan di Android dengan menghapus token yang tersimpan. Endpoint ini hanya
@@ -78,4 +120,4 @@ async function logout(req, res) {
   return sendSuccess(res, 'Logout berhasil. Hapus token di aplikasi', null);
 }
 
-module.exports = { register, login, me, logout };
+module.exports = { register, login, me, updateMe, logout };

@@ -3,16 +3,17 @@
 REST API untuk aplikasi Android catering UMKM (Tubes Pengembangan Aplikasi Bergerak).
 Teknologi: **Node.js + Express.js**, **MySQL** (XAMPP) lewat `mysql2/promise` dengan query SQL biasa, autentikasi **JWT**, password di-hash **bcrypt**.
 
-Daftar kebutuhan, ERD, dan 24 endpoint ada di [`../docs/Analisis Kebutuhan - Catering.md`](../docs/Analisis%20Kebutuhan%20-%20Catering.md).
+Daftar kebutuhan, ERD, dan 25 endpoint ada di [`../docs/Analisis Kebutuhan - Catering.md`](../docs/Analisis%20Kebutuhan%20-%20Catering.md).
 
 ## Status pengerjaan
 
 | Bagian | Status |
 |---|---|
 | Fondasi (server, koneksi DB, middleware, format respons) | Selesai |
-| Auth: endpoint 1-4 (register, login, me, logout) | Selesai |
+| Auth & profil: endpoint 1-4, 25 (register, login, me, ubah profil & password, logout) | Selesai |
 | Kategori (5-8), Jadwal (23), Dashboard (24) | Selesai |
-| Menu (9-13), Pesanan (14-21), Pembayaran (22) | **Belum**: file route sudah ada berisi komentar TODO |
+| Menu: endpoint 9-13 (daftar/cari/filter, detail, tambah/ubah/hapus + upload foto) | Selesai |
+| Pesanan (14-21), Pembayaran (22) | **Belum**: file route sudah ada berisi komentar TODO |
 
 ## Akun admin bawaan
 
@@ -104,11 +105,17 @@ Untuk request baru yang butuh login, tidak perlu mengisi apa-apa: autentikasi Be
 | 1 | POST | `/api/auth/register` | Publik | `name`, `email`, `phone` (opsional), `password` (min 6) |
 | 2 | POST | `/api/auth/login` | Publik | `email`, `password` |
 | 3 | GET | `/api/auth/me` | Login | - |
+| 25 | PUT | `/api/auth/me` | Login | `name`, `email`, `phone` (opsional), `current_password` & `new_password` (opsional, min 6) |
 | 4 | POST | `/api/auth/logout` | Login | - |
 | 5 | GET | `/api/categories` | Login | - |
 | 6 | POST | `/api/categories` | Admin | `name` (unik, maks 100) |
 | 7 | PUT | `/api/categories/:id` | Admin | `name` |
 | 8 | DELETE | `/api/categories/:id` | Admin | - (ditolak 409 bila masih punya menu) |
+| 9 | GET | `/api/menus?search=&category_id=` | Login | - (`search` dan `category_id` opsional) |
+| 10 | GET | `/api/menus/:id` | Login | - |
+| 11 | POST | `/api/menus` | Admin | `multipart/form-data`: `name`, `category_id`, `price_per_portion`, `description` (opsional), `is_available` (opsional, 0/1), `image` (file foto, opsional) |
+| 12 | PUT | `/api/menus/:id` | Admin | `multipart/form-data`: sama dengan tambah menu (tanpa `image` = foto lama dipertahankan) |
+| 13 | DELETE | `/api/menus/:id` | Admin | - (ditolak 409 bila menu sudah pernah dipesan) |
 | 23 | GET | `/api/schedule?month=YYYY-MM` | Admin | - (tanpa `month` = bulan ini) |
 | 24 | GET | `/api/dashboard` | Admin | - |
 
@@ -145,7 +152,7 @@ Login berhasil mengembalikan:
 | 401 | Belum login, token salah/kedaluwarsa, email/password salah |
 | 403 | Sudah login tapi role tidak boleh mengakses (mis. pelanggan membuka fitur admin) |
 | 404 | Endpoint atau data tidak ditemukan |
-| 409 | Data bentrok: email/nama kategori sudah ada, kategori masih dipakai |
+| 409 | Data bentrok: email/nama kategori sudah ada, kategori masih dipakai, menu sudah pernah dipesan |
 | 500 | Error di server (detail hanya tampil di terminal) |
 
 ## 6. Mengakses API dari HP atau emulator Android

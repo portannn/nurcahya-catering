@@ -46,8 +46,14 @@ class MenuAdminAdapter(
 
             val url = item.imageUrl.toFullImageUrl()
             if (url != null) {
-                Glide.with(img).load(url).centerCrop().placeholder(R.drawable.ic_launcher_background).into(img)
+                Glide.with(img)
+                    .load(url)
+                    .centerCrop()
+                    .placeholder(R.drawable.ic_launcher_background)
+                    .error(R.drawable.ic_launcher_background)
+                    .into(img)
             } else {
+                Glide.with(img).clear(img)
                 img.setImageResource(R.drawable.ic_launcher_background)
             }
 

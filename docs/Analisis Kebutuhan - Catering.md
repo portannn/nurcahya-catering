@@ -44,7 +44,7 @@ Harapan pemilik: **aplikasi order management** untuk memudahkan proses pesanan.
 ## 5. Kebutuhan fungsional
 
 **Pelanggan**
-1. Register, login, logout
+1. Register, login, logout, kelola profil & ganti password
 2. Lihat daftar menu per kategori + **search**
 3. Lihat detail menu (foto, harga/porsi, deskripsi)
 4. Buat pesanan: pilih menu + jumlah porsi, jenis layanan (nasi kotak / prasmanan gedung / prasmanan rumah), tanggal & jam acara, alamat, catatan request, minta tes food
@@ -84,6 +84,7 @@ Harapan pemilik: **aplikasi order management** untuk memudahkan proses pesanan.
 | 10 | Kelola menu (list + form tambah/edit + foto) | Admin |
 | 11 | Kelola pesanan (list + search/filter) | Admin |
 | 12 | Detail pesanan admin (ubah status, verifikasi bayar) | Admin |
+| 13 | Akun saya: ubah profil & ganti password | Semua |
 
 ## 8. Rancangan database (MySQL, 6 tabel berelasi)
 
@@ -153,7 +154,7 @@ erDiagram
     }
 ```
 
-## 9. Daftar endpoint REST API (Express.js), 24 endpoint
+## 9. Daftar endpoint REST API (Express.js), 25 endpoint
 
 Semua kecuali register/login butuh header `Authorization: Bearer <token>`.
 
@@ -183,11 +184,12 @@ Semua kecuali register/login butuh header `Authorization: Bearer <token>`.
 | 22 | PUT | /api/payments/:id/verify | Admin | Terima/tolak pembayaran |
 | 23 | GET | /api/schedule?month=2026-12 | Admin | Jadwal acara per tanggal + tanda bentrok |
 | 24 | GET | /api/dashboard | Admin | Ringkasan: pesanan baru, acara minggu ini, pendapatan bulan ini |
+| 25 | PUT | /api/auth/me | Login | Ubah profil sendiri (nama, email, telepon) & ganti password opsional |
 
 ## 10. Use case (ringkas)
 
-- **Pelanggan:** Register, Login, Logout, Melihat Menu, Mencari Menu, Membuat Pesanan, Mengubah/Membatalkan Pesanan, Upload Bukti Bayar, Melihat Status Pesanan
-- **Admin:** Login, Logout, Kelola Kategori, Kelola Menu, Melihat & Mencari Pesanan, Mengubah Status Pesanan, Verifikasi Pembayaran, Melihat Jadwal Acara
+- **Pelanggan:** Register, Login, Logout, Kelola Profil & Password, Melihat Menu, Mencari Menu, Membuat Pesanan, Mengubah/Membatalkan Pesanan, Upload Bukti Bayar, Melihat Status Pesanan
+- **Admin:** Login, Logout, Kelola Profil & Password, Kelola Kategori, Kelola Menu, Melihat & Mencari Pesanan, Mengubah Status Pesanan, Verifikasi Pembayaran, Melihat Jadwal Acara
 - Relasi `<<include>>`: semua use case selain Register/Login include **Login**.
 
 ## 11. Asumsi yang dipakai (disepakati kelompok, 8 Des 2026)
