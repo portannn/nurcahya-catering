@@ -14,6 +14,7 @@ import com.google.android.material.chip.Chip
 import com.uts.nurcahyacatering.R
 import com.uts.nurcahyacatering.data.model.Category
 import com.uts.nurcahyacatering.databinding.ActivityCustomerHomeBinding
+import com.uts.nurcahyacatering.ui.auth.ProfileActivity
 import com.uts.nurcahyacatering.ui.auth.SessionViewModel
 import com.uts.nurcahyacatering.utils.Navigator
 import com.uts.nurcahyacatering.utils.Resource
@@ -45,6 +46,9 @@ class CustomerHomeActivity : AppCompatActivity() {
         binding.rvMenus.layoutManager = LinearLayoutManager(this)
         binding.rvMenus.adapter = adapter
 
+        binding.btnProfile.setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
+        }
         binding.btnLogout.setOnClickListener { sessionViewModel.logout() }
         binding.btnRetry.setOnClickListener { viewModel.refresh() }
 

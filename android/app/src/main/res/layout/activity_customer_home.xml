@@ -38,6 +38,13 @@
         </LinearLayout>
 
         <Button
+            android:id="@+id/btnProfile"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/action_profile" />
+
+        <Button
             android:id="@+id/btnLogout"
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="wrap_content"

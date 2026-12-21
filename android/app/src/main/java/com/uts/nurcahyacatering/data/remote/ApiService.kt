@@ -7,6 +7,7 @@ import com.uts.nurcahyacatering.data.model.LoginRequest
 import com.uts.nurcahyacatering.data.model.Menu
 import com.uts.nurcahyacatering.data.model.RegisterRequest
 import com.uts.nurcahyacatering.data.model.Schedule
+import com.uts.nurcahyacatering.data.model.UpdateProfileRequest
 import com.uts.nurcahyacatering.data.model.User
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -42,6 +43,9 @@ interface ApiService {
 
     @GET("auth/me")
     suspend fun me(): Response<ApiResponse<User>>
+
+    @PUT("auth/me")
+    suspend fun updateProfile(@Body body: UpdateProfileRequest): Response<ApiResponse<User>>
 
     @POST("auth/logout")
     suspend fun logout(): Response<ApiResponse<Unit>>

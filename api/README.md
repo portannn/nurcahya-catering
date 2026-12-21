@@ -3,14 +3,14 @@
 REST API untuk aplikasi Android catering UMKM (Tubes Pengembangan Aplikasi Bergerak).
 Teknologi: **Node.js + Express.js**, **MySQL** (XAMPP) lewat `mysql2/promise` dengan query SQL biasa, autentikasi **JWT**, password di-hash **bcrypt**.
 
-Daftar kebutuhan, ERD, dan 24 endpoint ada di [`../docs/Analisis Kebutuhan - Catering.md`](../docs/Analisis%20Kebutuhan%20-%20Catering.md).
+Daftar kebutuhan, ERD, dan 25 endpoint ada di [`../docs/Analisis Kebutuhan - Catering.md`](../docs/Analisis%20Kebutuhan%20-%20Catering.md).
 
 ## Status pengerjaan
 
 | Bagian | Status |
 |---|---|
 | Fondasi (server, koneksi DB, middleware, format respons) | Selesai |
-| Auth: endpoint 1-4 (register, login, me, logout) | Selesai |
+| Auth & profil: endpoint 1-4, 25 (register, login, me, ubah profil & password, logout) | Selesai |
 | Kategori (5-8), Jadwal (23), Dashboard (24) | Selesai |
 | Menu: endpoint 9-13 (daftar/cari/filter, detail, tambah/ubah/hapus + upload foto) | Selesai |
 | Pesanan (14-21), Pembayaran (22) | **Belum**: file route sudah ada berisi komentar TODO |
@@ -105,6 +105,7 @@ Untuk request baru yang butuh login, tidak perlu mengisi apa-apa: autentikasi Be
 | 1 | POST | `/api/auth/register` | Publik | `name`, `email`, `phone` (opsional), `password` (min 6) |
 | 2 | POST | `/api/auth/login` | Publik | `email`, `password` |
 | 3 | GET | `/api/auth/me` | Login | - |
+| 25 | PUT | `/api/auth/me` | Login | `name`, `email`, `phone` (opsional), `current_password` & `new_password` (opsional, min 6) |
 | 4 | POST | `/api/auth/logout` | Login | - |
 | 5 | GET | `/api/categories` | Login | - |
 | 6 | POST | `/api/categories` | Admin | `name` (unik, maks 100) |

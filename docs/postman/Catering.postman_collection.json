@@ -188,6 +188,39 @@
           }
         },
         {
+          "name": "25. Ubah profil & password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Butuh token. Ubah nama, email (unik, email admin dikunci), nomor telepon, serta opsional ganti password (isi current_password & new_password min. 6 karakter; kosongkan bila tidak ganti password).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"budi@mail.com\",\n  \"phone\": \"081234567899\",\n  \"current_password\": \"\",\n  \"new_password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "4. Logout",
           "request": {
             "method": "POST",

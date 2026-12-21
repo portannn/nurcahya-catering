@@ -6,11 +6,11 @@ Tugas besar mata kuliah **Pengembangan Aplikasi Bergerak**, Telkom University
 
 ## Masalah yang diselesaikan
 
-Dari wawancara dengan pemilik catering: pesanan hanya dicatat manual di buku, detail pesanan tersebar di telepon dan obrolan, dan dua acara di hari yang sama bisa bentrok. Aplikasi ini menyimpan semua pesanan di database, menampilkan **jadwal acara per tanggal dengan peringatan bentrok**, dan memudahkan pembayaran lewat unggah bukti transfer. Analisis lengkap, ERD, dan daftar 24 endpoint ada di [Analisis Kebutuhan](docs/Analisis%20Kebutuhan%20-%20Catering.md).
+Dari wawancara dengan pemilik catering: pesanan hanya dicatat manual di buku, detail pesanan tersebar di telepon dan obrolan, dan dua acara di hari yang sama bisa bentrok. Aplikasi ini menyimpan semua pesanan di database, menampilkan **jadwal acara per tanggal dengan peringatan bentrok**, dan memudahkan pembayaran lewat unggah bukti transfer. Analisis lengkap, ERD, dan daftar 25 endpoint ada di [Analisis Kebutuhan](docs/Analisis%20Kebutuhan%20-%20Catering.md).
 
 ## Fitur
 
-**Pelanggan:** daftar dan login, melihat dan mencari menu per kategori, membuat pesanan (jenis layanan, tanggal dan jam acara, alamat, catatan request, minta tes food), mengubah atau membatalkan pesanan sebelum dikonfirmasi, unggah bukti transfer, memantau status pesanan.
+**Pelanggan:** daftar dan login, ubah profil dan password, melihat dan mencari menu per kategori, membuat pesanan (jenis layanan, tanggal dan jam acara, alamat, catatan request, minta tes food), mengubah atau membatalkan pesanan sebelum dikonfirmasi, unggah bukti transfer, memantau status pesanan.
 
 **Admin:** kelola kategori dan menu (dengan foto), melihat dan mencari semua pesanan, mengubah status pesanan, verifikasi pembayaran, melihat jadwal acara dan dashboard ringkasan.
 
@@ -79,7 +79,7 @@ Dibagi per fitur: tiap anggota mengerjakan API dan layar Android untuk fiturnya 
 | Bagian | Endpoint | Android | Status |
 |---|---|---|---|
 | Fondasi (server, database, middleware, format respons) | | | Selesai |
-| **A (Triztan):** Kategori, jadwal, dashboard | 5-8, 23-24 | Dashboard admin + jadwal | Selesai |
+| **A (Triztan):** Akun, kategori, jadwal, dashboard | 1-8, 23-25 | Splash, Login, Register, Akun saya, Dashboard admin + jadwal | Selesai |
 | **B: (Alif)** Menu | 9-13 | Beranda + kategori + search, detail menu, kelola menu | Selesai |
 | **C: (Azriel)** Pesanan dan pembayaran | 14-22 | Form pesanan, pesanan saya, detail + bukti bayar, kelola pesanan | Belum |
 

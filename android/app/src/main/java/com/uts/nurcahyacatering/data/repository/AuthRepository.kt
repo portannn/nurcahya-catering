@@ -4,6 +4,7 @@ import com.uts.nurcahyacatering.data.local.Session
 import com.uts.nurcahyacatering.data.local.TokenManager
 import com.uts.nurcahyacatering.data.model.LoginRequest
 import com.uts.nurcahyacatering.data.model.RegisterRequest
+import com.uts.nurcahyacatering.data.model.UpdateProfileRequest
 import com.uts.nurcahyacatering.data.model.User
 import com.uts.nurcahyacatering.data.remote.ApiService
 import com.uts.nurcahyacatering.utils.Resource
@@ -36,6 +37,40 @@ class AuthRepository(
     /** Daftar akun pelanggan baru. Tidak langsung login (API tidak mengirim token). */
     suspend fun register(name: String, email: String, phone: String?, password: String): Resource<User> =
         safeApiCall { apiService.register(RegisterRequest(name, email, phone, password)) }
+
+    /** Ambil profil terbaru user yang sedang login (GET /api/auth/me) dan sinkronkan nama sesi. */
+    suspend fun getProfile(): Resource<User> {
+        val result = safeApiCall { apiService.me() }
+        if (result is Resource.Success) {
+            tokenManager.updateName(result.data.name)
+        }
+        return result
+    }
+
+    /** Ubah profil & ganti password opsional (PUT /api/auth/me), lalu sinkronkan nama di sesi lokal. */
+    suspend fun updateProfile(
+        name: String,
+        email: String,
+        phone: String?,
+        currentPassword: String? = null,
+        newPassword: String? = null
+    ): Resource<User> {
+        val result = safeApiCall {
+            apiService.updateProfile(
+                UpdateProfileRequest(
+                    name = name,
+                    email = email,
+                    phone = phone,
+                    currentPassword = currentPassword,
+                    newPassword = newPassword
+                )
+            )
+        }
+        if (result is Resource.Success) {
+            tokenManager.updateName(result.data.name)
+        }
+        return result
+    }
 
     /**
      * Logout. JWT stateless, jadi yang terpenting adalah menghapus token di HP.

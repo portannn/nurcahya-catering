@@ -1,5 +1,5 @@
 // routes/auth.js
-// Route autentikasi (endpoint 1-4), dipasang di app.js pada prefix /api/auth.
+// Route autentikasi & profil akun (endpoint 1-4, 25), dipasang di app.js pada prefix /api/auth.
 // Urutan di setiap route: [aturan validasi] -> validate -> controller
 //                     atau: verifyToken -> controller
 const express = require('express');
@@ -18,7 +18,8 @@ const registerRules = [
   body('name')
     .isString().withMessage('Nama wajib diisi')
     .bail()
-    .trim().notEmpty().withMessage('Nama wajib diisi'),
+    .trim().notEmpty().withMessage('Nama wajib diisi')
+    .isLength({ max: 100 }).withMessage('Nama maksimal 100 karakter'),
   body('email')
     .isString().withMessage('Email wajib diisi')
     .bail()
@@ -53,9 +54,57 @@ const loginRules = [
     .notEmpty().withMessage('Password wajib diisi'),
 ];
 
-router.post('/register', registerRules, validate, authController.register); // 1. Daftar (publik)
-router.post('/login', loginRules, validate, authController.login);           // 2. Login (publik)
-router.get('/me', verifyToken, authController.me);                           // 3. Data user login
-router.post('/logout', verifyToken, authController.logout);                  // 4. Logout
+// Aturan validasi ubah profil + ganti password opsional (PUT /api/auth/me)
+const updateProfileRules = [
+  body('name')
+    .isString().withMessage('Nama wajib diisi')
+    .bail()
+    .trim()
+    .notEmpty().withMessage('Nama wajib diisi')
+    .isLength({ max: 100 }).withMessage('Nama maksimal 100 karakter'),
+  body('email')
+    .isString().withMessage('Email wajib diisi')
+    .bail()
+    .trim()
+    .notEmpty().withMessage('Email wajib diisi')
+    .isEmail().withMessage('Format email tidak valid')
+    .toLowerCase(),
+  body('phone')
+    .optional({ values: 'falsy' }) // boleh dikosongkan untuk menghapus nomor telepon
+    .isString().withMessage('Nomor telepon harus 8-15 digit angka')
+    .bail()
+    .trim()
+    .matches(/^[0-9+]{8,15}$/).withMessage('Nomor telepon harus 8-15 digit angka'),
+  body('current_password')
+    .optional({ values: 'null' })
+    .isString().withMessage('Password saat ini tidak valid')
+    .bail()
+    .custom((val, { req }) => {
+      if (val && !req.body.new_password) {
+        throw new Error('Password baru wajib diisi');
+      }
+      return true;
+    }),
+  body('new_password')
+    .optional({ values: 'null' })
+    .isString().withMessage('Password baru tidak valid')
+    .bail()
+    .custom((val, { req }) => {
+      if (!val) return true;
+      if (!req.body.current_password || typeof req.body.current_password !== 'string') {
+        throw new Error('Password saat ini wajib diisi untuk mengganti password');
+      }
+      if (val.length < 6) {
+        throw new Error('Password baru minimal 6 karakter');
+      }
+      return true;
+    }),
+];
+
+router.post('/register', registerRules, validate, authController.register);                  // 1. Daftar (publik)
+router.post('/login', loginRules, validate, authController.login);                           // 2. Login (publik)
+router.get('/me', verifyToken, authController.me);                                           // 3. Data user login
+router.put('/me', verifyToken, updateProfileRules, validate, authController.updateMe);       // 25. Ubah profil & password
+router.post('/logout', verifyToken, authController.logout);                                  // 4. Logout
 
 module.exports = router;

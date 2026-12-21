@@ -36,6 +36,15 @@ class TokenManager(context: Context) {
         }
     }
 
+    /** Perbarui nama user di sesi lokal setelah profil diubah (Flow session otomatis ikut terbarui). */
+    suspend fun updateName(name: String) {
+        dataStore.edit {
+            if (it[KEY_TOKEN] != null) {
+                it[KEY_NAME] = name
+            }
+        }
+    }
+
     /** Ambil token saja (dipakai AuthInterceptor). null kalau belum login. */
     suspend fun getToken(): String? = dataStore.data.first()[KEY_TOKEN]
 

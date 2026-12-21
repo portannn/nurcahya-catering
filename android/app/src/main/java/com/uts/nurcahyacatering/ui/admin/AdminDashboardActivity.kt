@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.uts.nurcahyacatering.R
 import com.uts.nurcahyacatering.databinding.ActivityAdminDashboardBinding
+import com.uts.nurcahyacatering.ui.auth.ProfileActivity
 import com.uts.nurcahyacatering.ui.auth.SessionViewModel
 import com.uts.nurcahyacatering.utils.Navigator
 import com.uts.nurcahyacatering.utils.applySystemBarsPadding
@@ -42,6 +43,9 @@ class AdminDashboardActivity : AppCompatActivity() {
 
         binding.btnManageMenu.setOnClickListener {
             startActivity(Intent(this, MenuManageActivity::class.java))
+        }
+        binding.btnProfile.setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
         }
         binding.btnLogout.setOnClickListener { sessionViewModel.logout() }
         sessionViewModel.session.observe(this) { session ->

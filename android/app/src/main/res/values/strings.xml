@@ -12,11 +12,33 @@
     <string name="action_login">Login</string>
     <string name="action_register">Daftar</string>
     <string name="action_logout">Logout</string>
+    <string name="action_profile">Akun</string>
+    <string name="action_back">‹ Kembali</string>
     <string name="to_register">Belum punya akun? Daftar</string>
     <string name="to_login">Sudah punya akun? Login</string>
     <string name="register_title">Buat Akun Pelanggan</string>
     <string name="register_success">Registrasi berhasil, silakan login</string>
     <string name="session_expired">Sesi berakhir, silakan login kembali</string>
+    <string name="profile_title">Akun Saya</string>
+    <string name="profile_edit_title">Ubah Profil</string>
+    <string name="profile_role_customer">Pelanggan</string>
+    <string name="profile_role_admin">Admin</string>
+    <string name="profile_role_label">Peran: %1$s</string>
+    <string name="profile_label_email">Email</string>
+    <string name="profile_label_phone">Nomor telepon</string>
+    <string name="profile_label_joined">Terdaftar sejak</string>
+    <string name="profile_phone_empty">Belum diisi</string>
+    <string name="profile_action_edit">Ubah Profil &amp; Password</string>
+    <string name="profile_section_info">Informasi Profil</string>
+    <string name="profile_section_password">Ganti Password (opsional)</string>
+    <string name="profile_password_hint">Kosongkan jika tidak ingin mengubah password</string>
+    <string name="hint_current_password">Password saat ini</string>
+    <string name="hint_new_password">Password baru (min. 6 karakter)</string>
+    <string name="hint_confirm_new_password">Konfirmasi password baru</string>
+    <string name="profile_admin_email_locked">Email akun admin dikunci</string>
+    <string name="profile_save">Simpan Perubahan</string>
+    <string name="profile_saved">Profil berhasil diperbarui</string>
+    <string name="profile_password_saved">Profil dan password berhasil diperbarui</string>
 
     <!-- Placeholder beranda -->
     <string name="customer_home_title">Beranda Pelanggan</string>
