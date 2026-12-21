@@ -8,6 +8,7 @@ import com.uts.nurcahyacatering.data.local.TokenManager
 import com.uts.nurcahyacatering.data.remote.ApiClient
 import com.uts.nurcahyacatering.data.repository.AuthRepository
 import com.uts.nurcahyacatering.data.repository.DashboardRepository
+import com.uts.nurcahyacatering.data.repository.MenuRepository
 import com.uts.nurcahyacatering.utils.Navigator
 
 /**
@@ -24,7 +25,7 @@ class CateringApp : Application() {
 
     val authRepository by lazy { AuthRepository(apiClient.apiService, tokenManager) }
     val dashboardRepository by lazy { DashboardRepository(apiClient.apiService) }
-    // val menuRepository by lazy { MenuRepository(apiClient.apiService) }   // contoh untuk anggota lain
+    val menuRepository by lazy { MenuRepository(apiClient.apiService) }
 
     /**
      * Dipanggil AuthInterceptor saat token ditolak server (401: kedaluwarsa / tidak valid).

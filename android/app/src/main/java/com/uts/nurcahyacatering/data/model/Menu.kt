@@ -11,6 +11,7 @@ import com.google.gson.annotations.SerializedName
 data class Menu(
     val id: Int,
     @SerializedName("category_id") val categoryId: Int,
+    @SerializedName("category_name") val categoryName: String? = null,
     val name: String,
     val description: String? = null,
     @SerializedName("price_per_portion") val pricePerPortion: Int,

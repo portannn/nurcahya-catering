@@ -41,6 +41,16 @@
         <activity
             android:name=".ui.admin.AdminDashboardActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.customer.MenuDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.MenuManageActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.MenuFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

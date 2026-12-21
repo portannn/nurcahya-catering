@@ -35,6 +35,13 @@
         </LinearLayout>
 
         <Button
+            android:id="@+id/btnManageMenu"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/action_manage_menu" />
+
+        <Button
             android:id="@+id/btnLogout"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"

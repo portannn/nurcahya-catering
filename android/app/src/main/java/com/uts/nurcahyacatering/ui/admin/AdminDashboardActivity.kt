@@ -1,5 +1,6 @@
 package com.uts.nurcahyacatering.ui.admin
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -39,6 +40,9 @@ class AdminDashboardActivity : AppCompatActivity() {
         binding.rvDashboard.adapter = adapter
         viewModel.items.observe(this) { adapter.submitList(it) }
 
+        binding.btnManageMenu.setOnClickListener {
+            startActivity(Intent(this, MenuManageActivity::class.java))
+        }
         binding.btnLogout.setOnClickListener { sessionViewModel.logout() }
         sessionViewModel.session.observe(this) { session ->
             if (session == null) {
