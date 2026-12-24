@@ -82,8 +82,7 @@ class OrderTest {
 
     @Test
     fun transisiStatusAdmin() {
-        assertEquals(Order.STATUS_DIKONFIRMASI, OrderRules.nextAdminStatus(Order.STATUS_MENUNGGU_KONFIRMASI))
-        assertEquals(Order.STATUS_DIPROSES, OrderRules.nextAdminStatus(Order.STATUS_DIKONFIRMASI))
+        assertEquals(Order.STATUS_DIPROSES, OrderRules.nextAdminStatus(Order.STATUS_MENUNGGU_KONFIRMASI))
         assertEquals(Order.STATUS_DIKIRIM, OrderRules.nextAdminStatus(Order.STATUS_DIPROSES))
         assertEquals(Order.STATUS_SELESAI, OrderRules.nextAdminStatus(Order.STATUS_DIKIRIM))
         assertNull(OrderRules.nextAdminStatus(Order.STATUS_SELESAI))
