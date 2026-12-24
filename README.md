@@ -2,7 +2,6 @@
 
 Aplikasi Android untuk UMKM catering (nasi kotak dan prasmanan pernikahan) beserta **REST API buatan sendiri**. Pelanggan melihat menu dan memesan lewat aplikasi, sedangkan admin (pemilik) mengelola menu, memantau pesanan, memverifikasi pembayaran, dan melihat jadwal acara.
 
-Tugas besar mata kuliah **Pengembangan Aplikasi Bergerak**, Telkom University
 
 ## Masalah yang diselesaikan
 
