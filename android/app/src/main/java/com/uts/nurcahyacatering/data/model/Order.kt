@@ -6,7 +6,7 @@ import com.google.gson.annotations.SerializedName
  * Tabel `orders` (+ `order_items`). Endpoint: /api/orders.
  *
  * service_type : nasi_kotak | prasmanan_gedung | prasmanan_rumah
- * status       : menunggu_konfirmasi | dikonfirmasi | diproses | dikirim | selesai | dibatalkan
+ * status       : menunggu_konfirmasi | diproses | dikirim | selesai | dibatalkan
  * tes_food     : 0/1 (TINYINT dari MySQL)
  */
 data class Order(
@@ -22,6 +22,7 @@ data class Order(
     @SerializedName("total_price") val totalPrice: Int,
     val notes: String? = null,
     @SerializedName("tes_food") val tesFood: Int = 0,
+    @SerializedName("payment_method") val paymentMethod: String = Payment.METHOD_TRANSFER,
     val status: String,
     @SerializedName("created_at") val createdAt: String? = null,
     @SerializedName("customer_name") val customerName: String? = null,
@@ -39,7 +40,6 @@ data class Order(
         const val SERVICE_PRASMANAN_RUMAH = "prasmanan_rumah"
 
         const val STATUS_MENUNGGU_KONFIRMASI = "menunggu_konfirmasi"
-        const val STATUS_DIKONFIRMASI = "dikonfirmasi"
         const val STATUS_DIPROSES = "diproses"
         const val STATUS_DIKIRIM = "dikirim"
         const val STATUS_SELESAI = "selesai"
@@ -54,8 +54,11 @@ data class OrderItem(
     @SerializedName("menu_id") val menuId: Int,
     val qty: Int,
     val price: Int,
-    @SerializedName("menu_name") val menuName: String? = null
-)
+    @SerializedName("menu_name") val menuName: String? = null,
+    @SerializedName("category_name") val categoryName: String? = null
+) {
+    val isAddon: Boolean get() = categoryName.equals("Tambahan", ignoreCase = true)
+}
 
 data class OrderItemRequest(
     @SerializedName("menu_id") val menuId: Int,
@@ -70,6 +73,7 @@ data class CreateOrderRequest(
     val address: String,
     val notes: String? = null,
     @SerializedName("tes_food") val tesFood: Int = 0,
+    @SerializedName("payment_method") val paymentMethod: String = Payment.METHOD_TRANSFER,
     val items: List<OrderItemRequest>
 )
 

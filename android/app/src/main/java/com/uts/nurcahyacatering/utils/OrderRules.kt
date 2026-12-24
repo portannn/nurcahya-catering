@@ -25,7 +25,6 @@ object OrderRules {
     val STATUS_FILTERS = listOf(
         null to "Semua",
         Order.STATUS_MENUNGGU_KONFIRMASI to "Menunggu konfirmasi",
-        Order.STATUS_DIKONFIRMASI to "Dikonfirmasi",
         Order.STATUS_DIPROSES to "Diproses",
         Order.STATUS_DIKIRIM to "Dikirim",
         Order.STATUS_SELESAI to "Selesai",
@@ -41,8 +40,7 @@ object OrderRules {
 
     /** Status berikutnya untuk tombol aksi utama admin (null = pesanan sudah final). */
     fun nextAdminStatus(currentStatus: String): String? = when (currentStatus) {
-        Order.STATUS_MENUNGGU_KONFIRMASI -> Order.STATUS_DIKONFIRMASI
-        Order.STATUS_DIKONFIRMASI -> Order.STATUS_DIPROSES
+        Order.STATUS_MENUNGGU_KONFIRMASI -> Order.STATUS_DIPROSES
         Order.STATUS_DIPROSES -> Order.STATUS_DIKIRIM
         Order.STATUS_DIKIRIM -> Order.STATUS_SELESAI
         else -> null
