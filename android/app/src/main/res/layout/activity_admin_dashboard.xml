@@ -62,6 +62,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/action_manage_menu" />
+
+        <Button
+            android:id="@+id/btnManageOrders"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/action_manage_orders" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
