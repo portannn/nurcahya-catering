@@ -4,8 +4,6 @@ import com.google.gson.annotations.SerializedName
 
 /**
  * Tabel `orders` (+ `order_items`). Endpoint: /api/orders.
- * Bentuk final respons bisa sedikit berbeda saat endpoint pesanan selesai dibuat;
- * sesuaikan field di sini (semua yang mungkin tidak ada dibuat nullable).
  *
  * service_type : nasi_kotak | prasmanan_gedung | prasmanan_rumah
  * status       : menunggu_konfirmasi | dikonfirmasi | diproses | dikirim | selesai | dibatalkan
@@ -26,8 +24,28 @@ data class Order(
     @SerializedName("tes_food") val tesFood: Int = 0,
     val status: String,
     @SerializedName("created_at") val createdAt: String? = null,
+    @SerializedName("customer_name") val customerName: String? = null,
+    @SerializedName("customer_phone") val customerPhone: String? = null,
+    @SerializedName("customer_email") val customerEmail: String? = null,
+    @SerializedName("menu_summary") val menuSummary: String? = null,
     val items: List<OrderItem>? = null
-)
+) {
+    val wantsTesFood: Boolean get() = tesFood == 1
+    val canEditOrCancelByCustomer: Boolean get() = status == STATUS_MENUNGGU_KONFIRMASI
+
+    companion object {
+        const val SERVICE_NASI_KOTAK = "nasi_kotak"
+        const val SERVICE_PRASMANAN_GEDUNG = "prasmanan_gedung"
+        const val SERVICE_PRASMANAN_RUMAH = "prasmanan_rumah"
+
+        const val STATUS_MENUNGGU_KONFIRMASI = "menunggu_konfirmasi"
+        const val STATUS_DIKONFIRMASI = "dikonfirmasi"
+        const val STATUS_DIPROSES = "diproses"
+        const val STATUS_DIKIRIM = "dikirim"
+        const val STATUS_SELESAI = "selesai"
+        const val STATUS_DIBATALKAN = "dibatalkan"
+    }
+}
 
 /** Tabel `order_items`: satu baris menu di dalam pesanan. price = harga/porsi saat dipesan. */
 data class OrderItem(
@@ -37,4 +55,24 @@ data class OrderItem(
     val qty: Int,
     val price: Int,
     @SerializedName("menu_name") val menuName: String? = null
+)
+
+data class OrderItemRequest(
+    @SerializedName("menu_id") val menuId: Int,
+    val qty: Int
+)
+
+data class CreateOrderRequest(
+    @SerializedName("service_type") val serviceType: String,
+    @SerializedName("event_name") val eventName: String? = null,
+    @SerializedName("event_date") val eventDate: String,
+    @SerializedName("event_time") val eventTime: String,
+    val address: String,
+    val notes: String? = null,
+    @SerializedName("tes_food") val tesFood: Int = 0,
+    val items: List<OrderItemRequest>
+)
+
+data class UpdateOrderStatusRequest(
+    val status: String
 )
