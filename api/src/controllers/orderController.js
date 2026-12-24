@@ -4,9 +4,9 @@ const pool = require('../config/db');
 const { sendSuccess, sendError } = require('../utils/response');
 
 const SERVICE_TYPES = ['nasi_kotak', 'prasmanan_gedung', 'prasmanan_rumah'];
+const PAYMENT_METHODS = ['transfer', 'cash'];
 const ORDER_STATUSES = [
   'menunggu_konfirmasi',
-  'dikonfirmasi',
   'diproses',
   'dikirim',
   'selesai',
@@ -22,8 +22,7 @@ const SERVICE_RULES = {
 
 // Transisi status yang diperbolehkan untuk admin
 const ALLOWED_TRANSITIONS = {
-  menunggu_konfirmasi: ['dikonfirmasi', 'dibatalkan'],
-  dikonfirmasi: ['diproses', 'dibatalkan'],
+  menunggu_konfirmasi: ['diproses', 'dibatalkan'],
   diproses: ['dikirim', 'dibatalkan'],
   dikirim: ['selesai', 'dibatalkan'],
   selesai: [],
@@ -73,9 +72,10 @@ async function prepareOrderItems(conn, serviceType, rawItems) {
 
   const menuIds = [...qtyByMenu.keys()];
   const [menus] = await conn.query(
-    `SELECT id, name, price_per_portion, is_available
-     FROM menus
-     WHERE id IN (?)`,
+    `SELECT m.id, m.name, m.price_per_portion, m.is_available, c.name AS category_name
+     FROM menus m
+     JOIN categories c ON c.id = m.category_id
+     WHERE m.id IN (?)`,
     [menuIds]
   );
 
@@ -90,15 +90,21 @@ async function prepareOrderItems(conn, serviceType, rawItems) {
     }
   }
 
-  let totalPortions = 0;
+  let mainPortions = 0;
+  let allPortions = 0;
   let totalPrice = 0;
   const items = [];
   for (const [menuId, qty] of qtyByMenu.entries()) {
     const menu = menuMap.get(menuId);
-    totalPortions += qty;
+    const isAddon = String(menu.category_name || '').toLowerCase() === 'tambahan';
+    allPortions += qty;
+    if (!isAddon) mainPortions += qty;
     totalPrice += qty * menu.price_per_portion;
     items.push({ menu_id: menuId, qty, price: menu.price_per_portion });
   }
+
+  // Add-on (kategori Tambahan) mengikuti jumlah porsi menu utama, jadi tidak menggandakan total_portions
+  const totalPortions = mainPortions > 0 ? mainPortions : allPortions;
 
   const rule = SERVICE_RULES[serviceType];
   if (totalPortions < rule.minPortions) {
@@ -140,7 +146,7 @@ async function findOrderDetail(id, conn = pool) {
   const [rows] = await conn.query(
     `SELECT o.id, o.order_code, o.user_id, o.service_type, o.event_name,
             o.event_date, o.event_time, o.address, o.total_portions,
-            o.total_price, o.notes, o.tes_food, o.status, o.created_at,
+            o.total_price, o.notes, o.tes_food, o.payment_method, o.status, o.created_at,
             u.name AS customer_name, u.phone AS customer_phone, u.email AS customer_email,
             (SELECT GROUP_CONCAT(CONCAT(m.name, ' x', i.qty) ORDER BY i.id SEPARATOR ', ')
                FROM order_items i JOIN menus m ON m.id = i.menu_id
@@ -154,9 +160,10 @@ async function findOrderDetail(id, conn = pool) {
   if (rows.length === 0) return null;
 
   const [items] = await conn.query(
-    `SELECT i.id, i.order_id, i.menu_id, m.name AS menu_name, i.qty, i.price
+    `SELECT i.id, i.order_id, i.menu_id, m.name AS menu_name, c.name AS category_name, i.qty, i.price
      FROM order_items i
      JOIN menus m ON m.id = i.menu_id
+     JOIN categories c ON c.id = m.category_id
      WHERE i.order_id = ?
      ORDER BY i.id`,
     [id]
@@ -197,7 +204,7 @@ async function list(req, res) {
   const [rows] = await pool.query(
     `SELECT o.id, o.order_code, o.user_id, o.service_type, o.event_name,
             o.event_date, o.event_time, o.address, o.total_portions,
-            o.total_price, o.notes, o.tes_food, o.status, o.created_at,
+            o.total_price, o.notes, o.tes_food, o.payment_method, o.status, o.created_at,
             u.name AS customer_name, u.phone AS customer_phone,
             (SELECT GROUP_CONCAT(CONCAT(m.name, ' x', i.qty) ORDER BY i.id SEPARATOR ', ')
                FROM order_items i JOIN menus m ON m.id = i.menu_id
@@ -235,6 +242,7 @@ async function create(req, res) {
     address,
     notes,
     tes_food,
+    payment_method,
     items,
   } = req.body;
 
@@ -255,12 +263,13 @@ async function create(req, res) {
     const cleanEventName = event_name === undefined || event_name === '' ? null : event_name;
     const cleanNotes = notes === undefined || notes === '' ? null : notes;
     const tesFoodInt = toBoolInt(tes_food, 0);
+    const payMethod = PAYMENT_METHODS.includes(payment_method) ? payment_method : 'transfer';
 
     const [result] = await conn.query(
       `INSERT INTO orders
          (order_code, user_id, service_type, event_name, event_date, event_time,
-          address, total_portions, total_price, notes, tes_food, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'menunggu_konfirmasi')`,
+          address, total_portions, total_price, notes, tes_food, payment_method, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'menunggu_konfirmasi')`,
       [
         orderCode,
         req.user.id,
@@ -273,6 +282,7 @@ async function create(req, res) {
         prepared.totalPrice,
         cleanNotes,
         tesFoodInt,
+        payMethod,
       ]
     );
 
@@ -305,6 +315,7 @@ async function update(req, res) {
     address,
     notes,
     tes_food,
+    payment_method,
     items,
   } = req.body;
 
@@ -344,11 +355,12 @@ async function update(req, res) {
     const cleanEventName = event_name === undefined || event_name === '' ? null : event_name;
     const cleanNotes = notes === undefined || notes === '' ? null : notes;
     const tesFoodInt = toBoolInt(tes_food, 0);
+    const payMethod = PAYMENT_METHODS.includes(payment_method) ? payment_method : 'transfer';
 
     await conn.query(
       `UPDATE orders
        SET service_type = ?, event_name = ?, event_date = ?, event_time = ?,
-           address = ?, total_portions = ?, total_price = ?, notes = ?, tes_food = ?
+           address = ?, total_portions = ?, total_price = ?, notes = ?, tes_food = ?, payment_method = ?
        WHERE id = ?`,
       [
         service_type,
@@ -360,6 +372,7 @@ async function update(req, res) {
         prepared.totalPrice,
         cleanNotes,
         tesFoodInt,
+        payMethod,
         id,
       ]
     );
@@ -433,8 +446,20 @@ async function updateStatus(req, res) {
     );
   }
 
-  // TODO (fitur Pembayaran): aktifkan pengecekan pembayaran diterima sebelum konfirmasi
-  // setelah endpoint 20-22 (payments) selesai diimplementasikan.
+  // Aturan bagian 11: pesanan baru bisa diproses setelah pembayaran diterima admin
+  if (nextStatus === 'diproses') {
+    const [paid] = await pool.query(
+      "SELECT id FROM payments WHERE order_id = ? AND status = 'diterima' LIMIT 1",
+      [id]
+    );
+    if (paid.length === 0) {
+      return sendError(
+        res,
+        'Pesanan belum bisa diproses karena pembayaran belum diterima',
+        400
+      );
+    }
+  }
 
   await pool.query('UPDATE orders SET status = ? WHERE id = ?', [nextStatus, id]);
   return sendSuccess(res, 'Status pesanan berhasil diperbarui', await findOrderDetail(id));
@@ -442,6 +467,7 @@ async function updateStatus(req, res) {
 
 module.exports = {
   SERVICE_TYPES,
+  PAYMENT_METHODS,
   ORDER_STATUSES,
   list,
   detail,

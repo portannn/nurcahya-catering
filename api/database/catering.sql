@@ -82,7 +82,8 @@ CREATE TABLE orders (
   total_price    INT UNSIGNED NOT NULL,
   notes          TEXT NULL,                       -- catatan / request menu sendiri
   tes_food       TINYINT(1) NOT NULL DEFAULT 0,   -- 1 = minta tes food
-  status         ENUM('menunggu_konfirmasi','dikonfirmasi','diproses','dikirim','selesai','dibatalkan')
+  payment_method ENUM('transfer','cash') NOT NULL DEFAULT 'transfer',
+  status         ENUM('menunggu_konfirmasi','diproses','dikirim','selesai','dibatalkan')
                  NOT NULL DEFAULT 'menunggu_konfirmasi',
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

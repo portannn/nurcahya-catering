@@ -4,7 +4,9 @@
 const express = require('express');
 const { body, param, query } = require('express-validator');
 const orderController = require('../controllers/orderController');
+const paymentController = require('../controllers/paymentController');
 const { verifyToken, requireRole } = require('../middleware/auth');
+const upload = require('../middleware/upload');
 const validate = require('../middleware/validate');
 
 const router = express.Router();
@@ -71,6 +73,10 @@ const orderRules = [
     .optional({ values: 'null' })
     .custom((val) => val === '' || ['0', '1', 0, 1, true, false, 'true', 'false'].includes(val))
     .withMessage('tes_food harus 0 atau 1'),
+  body('payment_method')
+    .optional({ values: 'falsy' })
+    .isIn(orderController.PAYMENT_METHODS)
+    .withMessage('Metode pembayaran harus transfer atau cash'),
   body('items')
     .isArray({ min: 1 }).withMessage('Pilih minimal 1 menu untuk dipesan'),
   body('items.*.menu_id')
@@ -95,6 +101,12 @@ const statusRules = [
     .withMessage('Status pesanan tidak valid'),
 ];
 
+const paymentCreateRules = [
+  body('method')
+    .isIn(paymentController.PAYMENT_METHODS)
+    .withMessage('Metode pembayaran harus transfer atau cash'),
+];
+
 router.get('/', verifyToken, listRules, validate, orderController.list); // 14. Daftar pesanan
 router.get('/:id', verifyToken, idRule, validate, orderController.detail); // 15. Detail pesanan
 router.post('/', verifyToken, requireRole('pelanggan'), orderRules, validate, orderController.create); // 16. Buat pesanan
@@ -102,7 +114,15 @@ router.put('/:id', verifyToken, requireRole('pelanggan'), idRule, orderRules, va
 router.delete('/:id', verifyToken, idRule, validate, orderController.cancel); // 18. Batalkan pesanan
 router.patch('/:id/status', verifyToken, requireRole('admin'), idRule, statusRules, validate, orderController.updateStatus); // 19. Ubah status pesanan
 
-// TODO endpoint 20: POST /api/orders/:id/payments  (Login) Upload bukti transfer / catat cash
-// TODO endpoint 21: GET  /api/orders/:id/payments  (Login) Riwayat pembayaran pesanan
+router.post(
+  '/:id/payments',
+  verifyToken,
+  upload.single('image'),
+  idRule,
+  paymentCreateRules,
+  validate,
+  paymentController.create
+); // 20. Upload bukti transfer / catat cash
+router.get('/:id/payments', verifyToken, idRule, validate, paymentController.listByOrder); // 21. Riwayat pembayaran pesanan
 
 module.exports = router;
