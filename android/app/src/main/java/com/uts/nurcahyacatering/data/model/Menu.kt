@@ -19,4 +19,5 @@ data class Menu(
     @SerializedName("is_available") val isAvailable: Int = 1
 ) {
     val available: Boolean get() = isAvailable == 1
+    val isAddon: Boolean get() = categoryName.equals("Tambahan", ignoreCase = true)
 }

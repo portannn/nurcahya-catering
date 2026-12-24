@@ -1,5 +1,6 @@
 package com.uts.nurcahyacatering.ui.customer
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -49,6 +50,12 @@ class MenuDetailActivity : AppCompatActivity() {
                     binding.tvPrice.text = getString(R.string.menu_price_format, price)
                     binding.tvDescription.text = menu.description?.ifBlank { "-" } ?: "-"
                     binding.tvStatus.text = if (menu.available) getString(R.string.menu_form_available) else getString(R.string.menu_unavailable)
+                    binding.btnOrderThisMenu.isVisible = menu.available
+                    binding.btnOrderThisMenu.setOnClickListener {
+                        val intent = Intent(this, OrderFormActivity::class.java)
+                        intent.putExtra(OrderFormActivity.EXTRA_INITIAL_MENU_ID, menu.id)
+                        startActivity(intent)
+                    }
                     val url = menu.imageUrl.toFullImageUrl()
                     if (url != null) {
                         Glide.with(this).load(url).centerCrop().placeholder(R.drawable.ic_launcher_background).into(binding.imgMenu)

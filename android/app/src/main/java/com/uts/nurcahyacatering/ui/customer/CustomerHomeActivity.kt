@@ -16,6 +16,7 @@ import com.uts.nurcahyacatering.data.model.Category
 import com.uts.nurcahyacatering.databinding.ActivityCustomerHomeBinding
 import com.uts.nurcahyacatering.ui.auth.ProfileActivity
 import com.uts.nurcahyacatering.ui.auth.SessionViewModel
+import com.uts.nurcahyacatering.ui.order.OrderListActivity
 import com.uts.nurcahyacatering.utils.Navigator
 import com.uts.nurcahyacatering.utils.Resource
 import com.uts.nurcahyacatering.utils.applySystemBarsPadding
@@ -48,6 +49,9 @@ class CustomerHomeActivity : AppCompatActivity() {
 
         binding.btnProfile.setOnClickListener {
             startActivity(Intent(this, ProfileActivity::class.java))
+        }
+        binding.btnMyOrders.setOnClickListener {
+            startActivity(Intent(this, OrderListActivity::class.java))
         }
         binding.btnLogout.setOnClickListener { sessionViewModel.logout() }
         binding.btnRetry.setOnClickListener { viewModel.refresh() }
