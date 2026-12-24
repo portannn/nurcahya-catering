@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.CheckBox
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -14,8 +15,10 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.uts.nurcahyacatering.R
 import com.uts.nurcahyacatering.data.model.CreateOrderRequest
+import com.uts.nurcahyacatering.data.model.Menu
 import com.uts.nurcahyacatering.data.model.Order
 import com.uts.nurcahyacatering.data.model.OrderItemRequest
+import com.uts.nurcahyacatering.data.model.Payment
 import com.uts.nurcahyacatering.databinding.ActivityOrderFormBinding
 import com.uts.nurcahyacatering.databinding.ItemOrderMenuSelectBinding
 import com.uts.nurcahyacatering.ui.order.OrderDetailActivity
@@ -31,14 +34,16 @@ import java.util.Locale
 /**
  * Form buat / ubah pesanan pelanggan:
  * - Mode buat: hanya menampilkan menu yang dipilih dari Detail Menu + input jumlah porsi.
- * - Mode ubah: hanya menampilkan menu yang ada pada pesanan tersebut + input jumlah porsi.
+ * - Mode ubah: hanya menampilkan menu utama yang ada pada pesanan tersebut + pilihan add-ons.
+ * - Jenis layanan & add-ons menyesuaikan kategori menu (add-ons khusus Paket Nasi Kotak).
  */
 class OrderFormActivity : AppCompatActivity() {
 
     private data class SelectedMenuRow(
         val menuId: Int,
         val name: String,
-        val pricePerPortion: Int
+        val pricePerPortion: Int,
+        val categoryName: String? = null
     )
 
     private lateinit var binding: ActivityOrderFormBinding
@@ -46,11 +51,15 @@ class OrderFormActivity : AppCompatActivity() {
 
     private var orderId: Int? = null
     private var initialMenuId: Int? = null
+    private var serviceOptions: List<Pair<String, String>> = OrderRules.SERVICE_OPTIONS
     private var selectedServiceType: String = Order.SERVICE_NASI_KOTAK
+    private var isNasiKotakMenu: Boolean = false
     private var selectedDate: String = ""
     private var selectedTime: String = ""
     private var displayedItems: List<SelectedMenuRow> = emptyList()
     private val qtyByMenuId = mutableMapOf<Int, Int>()
+    private var availableAddons: List<Menu> = emptyList()
+    private val selectedAddonIds = mutableSetOf<Int>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,7 +91,7 @@ class OrderFormActivity : AppCompatActivity() {
         binding.btnPickTime.setOnClickListener { showTimePicker() }
         binding.btnSubmit.setOnClickListener { submit() }
 
-        setupServiceSpinner()
+        setupServiceSpinner(OrderRules.SERVICE_OPTIONS, selectedServiceType)
         updateRuleHint()
         updateSummary()
 
@@ -92,17 +101,26 @@ class OrderFormActivity : AppCompatActivity() {
                 is Resource.Success -> {
                     val menu = state.data
                     displayedItems = listOf(
-                        SelectedMenuRow(menu.id, menu.name, menu.pricePerPortion)
+                        SelectedMenuRow(menu.id, menu.name, menu.pricePerPortion, menu.categoryName)
                     )
+                    applyMenuCategoryRules(menu.categoryName)
                     if (!qtyByMenuId.containsKey(menu.id)) {
                         qtyByMenuId[menu.id] = OrderRules.ruleFor(selectedServiceType).minPortions
                     }
                     renderMenuInputs()
+                    renderAddonCheckboxes()
+                    updateRuleHint()
                     updateSummary()
                 }
                 is Resource.Error -> showError(state.message)
                 Resource.Loading -> Unit
             }
+        }
+
+        viewModel.addons.observe(this) { addons ->
+            availableAddons = addons
+            renderAddonCheckboxes()
+            updateSummary()
         }
 
         viewModel.existingOrder.observe(this) { state ->
@@ -138,6 +156,7 @@ class OrderFormActivity : AppCompatActivity() {
             }
         }
 
+        viewModel.loadAddons()
         if (orderId != null) {
             viewModel.loadOrder(orderId!!)
         } else {
@@ -145,26 +164,70 @@ class OrderFormActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupServiceSpinner() {
-        val labels = OrderRules.SERVICE_OPTIONS.map { it.second }
+    private fun applyMenuCategoryRules(categoryName: String?, preferredServiceType: String? = null) {
+        val cat = categoryName.orEmpty().lowercase(Locale.ROOT)
+        val options = when {
+            cat.contains("nasi kotak") -> {
+                isNasiKotakMenu = true
+                OrderRules.SERVICE_OPTIONS.filter { it.first == Order.SERVICE_NASI_KOTAK }
+            }
+            cat.contains("prasmanan") -> {
+                isNasiKotakMenu = false
+                selectedAddonIds.clear()
+                OrderRules.SERVICE_OPTIONS.filter { it.first != Order.SERVICE_NASI_KOTAK }
+            }
+            else -> {
+                isNasiKotakMenu = preferredServiceType == Order.SERVICE_NASI_KOTAK
+                if (!isNasiKotakMenu) selectedAddonIds.clear()
+                OrderRules.SERVICE_OPTIONS
+            }
+        }
+        val target = preferredServiceType?.takeIf { pref -> options.any { it.first == pref } }
+            ?: options.first().first
+        setupServiceSpinner(options, target)
+    }
+
+    private fun setupServiceSpinner(options: List<Pair<String, String>>, defaultValue: String) {
+        serviceOptions = options
+        selectedServiceType = defaultValue
+        val labels = options.map { it.second }
+        binding.spServiceType.onItemSelectedListener = null
         binding.spServiceType.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
             labels
         )
+        val idx = options.indexOfFirst { it.first == defaultValue }.coerceAtLeast(0)
+        binding.spServiceType.setSelection(idx)
         binding.spServiceType.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, pos: Int, id: Long) {
-                selectedServiceType = OrderRules.SERVICE_OPTIONS[pos].first
+                selectedServiceType = serviceOptions[pos].first
+                if (selectedServiceType != Order.SERVICE_NASI_KOTAK) {
+                    selectedAddonIds.clear()
+                }
                 updateRuleHint()
+                renderAddonCheckboxes()
+                updateSummary()
             }
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
     }
 
     private fun bindExistingOrder(order: Order) {
-        val idx = OrderRules.SERVICE_OPTIONS.indexOfFirst { it.first == order.serviceType }
-        if (idx >= 0) binding.spServiceType.setSelection(idx)
-        selectedServiceType = order.serviceType
+        val allItems = order.items.orEmpty()
+        val mainItems = allItems.filterNot { it.isAddon }
+        val addonItems = allItems.filter { it.isAddon }
+
+        displayedItems = mainItems.map {
+            SelectedMenuRow(
+                menuId = it.menuId,
+                name = it.menuName ?: "Menu #${it.menuId}",
+                pricePerPortion = it.price,
+                categoryName = it.categoryName
+            )
+        }
+        applyMenuCategoryRules(mainItems.firstOrNull()?.categoryName, order.serviceType)
+
         binding.etEventName.setText(order.eventName.orEmpty())
         selectedDate = order.eventDate
         binding.btnPickDate.text = selectedDate.toTanggalIndonesia()
@@ -173,18 +236,21 @@ class OrderFormActivity : AppCompatActivity() {
         binding.etAddress.setText(order.address)
         binding.etNotes.setText(order.notes.orEmpty())
         binding.swTesFood.isChecked = order.wantsTesFood
-
-        val items = order.items.orEmpty()
-        displayedItems = items.map {
-            SelectedMenuRow(
-                menuId = it.menuId,
-                name = it.menuName ?: "Menu #${it.menuId}",
-                pricePerPortion = it.price
-            )
+        if (order.paymentMethod == Payment.METHOD_CASH) {
+            binding.rbCash.isChecked = true
+        } else {
+            binding.rbTransfer.isChecked = true
         }
+
         qtyByMenuId.clear()
-        items.forEach { qtyByMenuId[it.menuId] = it.qty }
+        mainItems.forEach { qtyByMenuId[it.menuId] = it.qty }
+        selectedAddonIds.clear()
+        if (isNasiKotakMenu) {
+            addonItems.forEach { selectedAddonIds.add(it.menuId) }
+        }
+
         renderMenuInputs()
+        renderAddonCheckboxes()
         updateRuleHint()
         updateSummary()
     }
@@ -206,6 +272,28 @@ class OrderFormActivity : AppCompatActivity() {
         }
     }
 
+    private fun renderAddonCheckboxes() {
+        val showAddons = isNasiKotakMenu &&
+            selectedServiceType == Order.SERVICE_NASI_KOTAK &&
+            availableAddons.isNotEmpty()
+        binding.layoutAddons.isVisible = showAddons
+        binding.containerAddons.removeAllViews()
+        if (!showAddons) return
+
+        for (addon in availableAddons) {
+            val cb = CheckBox(this).apply {
+                text = "${addon.name} (+${addon.pricePerPortion.toLong().toRupiah()} / porsi)"
+                isChecked = selectedAddonIds.contains(addon.id)
+                setOnCheckedChangeListener { _, checked ->
+                    if (checked) selectedAddonIds.add(addon.id)
+                    else selectedAddonIds.remove(addon.id)
+                    updateSummary()
+                }
+            }
+            binding.containerAddons.addView(cb)
+        }
+    }
+
     private fun updateRuleHint() {
         val rule = OrderRules.ruleFor(selectedServiceType)
         binding.tvRuleHint.text = getString(
@@ -224,6 +312,14 @@ class OrderFormActivity : AppCompatActivity() {
             totalPortions += qty
             totalPrice += qty.toLong() * item.pricePerPortion.toLong()
         }
+
+        if (isNasiKotakMenu && selectedServiceType == Order.SERVICE_NASI_KOTAK && totalPortions > 0) {
+            val addonPerPortion = availableAddons
+                .filter { selectedAddonIds.contains(it.id) }
+                .sumOf { it.pricePerPortion.toLong() }
+            totalPrice += addonPerPortion * totalPortions.toLong()
+        }
+
         binding.tvSummary.text = getString(
             R.string.order_total_summary,
             totalPortions,
@@ -280,10 +376,10 @@ class OrderFormActivity : AppCompatActivity() {
         val address = binding.etAddress.text?.toString()?.trim().orEmpty()
         val eventName = binding.etEventName.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
         val notes = binding.etNotes.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
-        val items = qtyByMenuId.entries
+        val mainItems = qtyByMenuId.entries
             .filter { it.value > 0 }
             .map { OrderItemRequest(menuId = it.key, qty = it.value) }
-        val totalPortions = items.sumOf { it.qty }
+        val totalPortions = mainItems.sumOf { it.qty }
 
         val error = OrderRules.validateOrderForm(
             serviceType = selectedServiceType,
@@ -297,6 +393,18 @@ class OrderFormActivity : AppCompatActivity() {
             return
         }
 
+        val allItems = buildList {
+            addAll(mainItems)
+            if (isNasiKotakMenu && selectedServiceType == Order.SERVICE_NASI_KOTAK) {
+                for (addon in availableAddons) {
+                    if (selectedAddonIds.contains(addon.id)) {
+                        add(OrderItemRequest(menuId = addon.id, qty = totalPortions))
+                    }
+                }
+            }
+        }
+
+        val paymentMethod = if (binding.rbCash.isChecked) Payment.METHOD_CASH else Payment.METHOD_TRANSFER
         binding.tvError.isVisible = false
         val request = CreateOrderRequest(
             serviceType = selectedServiceType,
@@ -306,7 +414,8 @@ class OrderFormActivity : AppCompatActivity() {
             address = address,
             notes = notes,
             tesFood = if (binding.swTesFood.isChecked) 1 else 0,
-            items = items
+            paymentMethod = paymentMethod,
+            items = allItems
         )
         viewModel.submit(orderId, request)
     }

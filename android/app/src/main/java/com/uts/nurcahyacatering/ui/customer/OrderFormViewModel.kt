@@ -23,6 +23,9 @@ class OrderFormViewModel(
     private val _selectedMenu = MutableLiveData<Resource<Menu>>()
     val selectedMenu: LiveData<Resource<Menu>> = _selectedMenu
 
+    private val _addons = MutableLiveData<List<Menu>>(emptyList())
+    val addons: LiveData<List<Menu>> = _addons
+
     private val _existingOrder = MutableLiveData<Resource<Order>>()
     val existingOrder: LiveData<Resource<Order>> = _existingOrder
 
@@ -33,6 +36,15 @@ class OrderFormViewModel(
         _selectedMenu.value = Resource.Loading
         viewModelScope.launch {
             _selectedMenu.value = menuRepository.getMenuDetail(menuId)
+        }
+    }
+
+    fun loadAddons() {
+        viewModelScope.launch {
+            val result = menuRepository.getMenus()
+            if (result is Resource.Success) {
+                _addons.value = result.data.filter { it.available && it.isAddon }
+            }
         }
     }
 

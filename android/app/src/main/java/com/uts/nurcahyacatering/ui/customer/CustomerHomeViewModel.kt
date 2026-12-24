@@ -74,7 +74,8 @@ class CustomerHomeViewModel(private val repository: MenuRepository) : ViewModel(
         categoryJob = viewModelScope.launch {
             val result = repository.getCategories()
             if (result is Resource.Success) {
-                _categories.value = result.data
+                // Menu kategori "Tambahan" hanya tampil sebagai add-ons di form pesanan nasi kotak
+                _categories.value = result.data.filterNot { it.name.equals("Tambahan", ignoreCase = true) }
             }
         }
     }
@@ -85,10 +86,15 @@ class CustomerHomeViewModel(private val repository: MenuRepository) : ViewModel(
         val categorySnapshot = selectedCategoryId
         _menus.value = Resource.Loading
         loadJob = viewModelScope.launch {
-            _menus.value = repository.getMenus(
+            val result = repository.getMenus(
                 search = querySnapshot,
                 categoryId = categorySnapshot
             )
+            _menus.value = when (result) {
+                is Resource.Success -> Resource.Success(result.data.filterNot { it.isAddon })
+                is Resource.Error -> result
+                Resource.Loading -> Resource.Loading
+            }
         }
     }
 

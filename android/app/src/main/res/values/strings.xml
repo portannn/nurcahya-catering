@@ -113,6 +113,7 @@
     <string name="order_notes">Catatan / request menu (opsional)</string>
     <string name="order_tes_food">Minta tes food sebelum acara</string>
     <string name="order_select_menus">Menu yang Dipesan &amp; Jumlah Porsi</string>
+    <string name="order_addons_title">Tambahan / Add-ons (per porsi nasi kotak)</string>
     <string name="order_total_summary">Total: %1$d porsi · %2$s</string>
     <string name="order_rule_hint">Syarat pesan:\n- Minimal %1$d porsi\n- Pesan paling lambat %2$d hari sebelum</string>
     <string name="order_submit_create">Kirim Pesanan</string>
@@ -130,4 +131,27 @@
     <string name="order_tes_food_yes">Ya, minta tes food</string>
     <string name="order_tes_food_no">Tidak</string>
     <string name="order_item_qty_price">%1$d porsi × %2$s</string>
+
+    <!-- Pembayaran -->
+    <string name="payment_section_title">Pembayaran</string>
+    <string name="payment_empty">Belum ada pembayaran</string>
+    <string name="payment_pick_proof">Pilih Foto Bukti Transfer</string>
+    <string name="payment_upload_proof">Upload Bukti Transfer</string>
+    <string name="payment_record_cash">Catat Pembayaran Cash</string>
+    <string name="payment_accept">Terima Pembayaran</string>
+    <string name="payment_reject">Tolak Pembayaran</string>
+    <string name="payment_proof_preview">Foto bukti transfer</string>
+    <string name="payment_uploaded">Bukti transfer berhasil diunggah</string>
+    <string name="payment_cash_recorded">Pembayaran cash berhasil dicatat</string>
+    <string name="payment_accepted">Pembayaran berhasil diterima</string>
+    <string name="payment_rejected">Pembayaran ditolak</string>
+    <string name="payment_cash_confirm">Catat pembayaran cash sebesar %1$s sebagai diterima?</string>
+    <string name="payment_accept_confirm">Terima pembayaran ini?</string>
+    <string name="payment_reject_confirm">Tolak pembayaran ini? Pelanggan dapat mengunggah ulang bukti transfer.</string>
+    <string name="payment_waiting_verification">Bukti transfer sedang menunggu verifikasi admin</string>
+    <string name="payment_method_label">Metode pembayaran</string>
+    <string name="payment_method_transfer">Transfer Bank</string>
+    <string name="payment_method_cash">Cash (Bayar di Tempat)</string>
+    <string name="payment_instruction_transfer">Silakan transfer sejumlah %1$s ke:\nBank BCA · 1234567890\na.n. Nurcahya Catering\nLalu unggah foto bukti transfer di bawah.</string>
+    <string name="payment_instruction_cash">Silakan melakukan pembayaran cash sebesar %1$s langsung ke alamat catering:\nJl. Gn Bawakaraeng no. 8 BSD</string>
 </resources>
